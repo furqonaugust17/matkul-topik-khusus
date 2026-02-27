@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build: .
+    # Note: Karena menggunakan standar I/O (stdio), container ini lebih cocok dijalankan langsung secara interaktif
+    # atau dieksekusi secara sekali jalan. Namun jika akan digunakan lewat SSE, bisa diexpose port di sini.
+    # Untuk testing lokal, bisa menggunakan flag `-i` di docker run.
+    command: ["./mcp-server"]
+    # Menambahkan opsi tty agar stdio tetap hidup jika diuji manual
+    tty: true
+    stdin_open: true

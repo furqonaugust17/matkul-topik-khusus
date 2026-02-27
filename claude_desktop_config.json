@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "task-manager": {
+      "command": "/usr/local/go/bin/go",
+      "args": [
+        "run",
+        "/implementasi-mcp-server/main.go"
+      ]
+    },
+    "task-manager-docker": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "implementasi-mcp-server-mcp-server"
+      ]
+    }
+  }
+}
