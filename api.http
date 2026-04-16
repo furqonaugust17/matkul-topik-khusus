@@ -1,0 +1,47 @@
+### Variables Konfigurasi
+@host = http://localhost:8080
+
+# Catatan: Silakan "Copy/Paste" ID dari hasil respons operasi 'Create Task' 
+# ke variabel taskId di bawah ini agar operasi GetByID/Update/Delete bisa berfungsi!
+@taskId = d9dc0a64-0881-405c-ba69-a0ed101f4a96
+
+### =========================================
+### 1. CREATE TASK (Menulis ke MySQL & MongoDB)
+### =========================================
+POST {{host}}/task
+Content-Type: application/json
+
+{
+    "title": "Mempelajari Docker Compose",
+    "description": "Berhasil menjalankan environment container MySQL dan MongoDB menggunakan docker compose up -d",
+    "status": "completed"
+}
+
+### =========================================
+### 2. GET ALL TASKS (Membaca murni dari MongoDB)
+### =========================================
+GET {{host}}/tasks
+Accept: application/json
+
+### =========================================
+### 3. GET TASK BY ID (Membaca murni dari MongoDB)
+### =========================================
+GET {{host}}/task/{{taskId}}
+Accept: application/json
+
+### =========================================
+### 4. UPDATE TASK (Sinkronisasi Update ke SQL & NoSQL)
+### =========================================
+PUT {{host}}/task/{{taskId}}
+Content-Type: application/json
+
+{
+    "title": "Mempelajari Docker Compose (Revisi)",
+    "description": "Ternyata perlu setting Docker File Sharing Preferences untuk me-mount schema.sql, tapi sekarang sudah aman dan kontainer berdiri!",
+    "status": "completed"
+}
+
+### =========================================
+### 5. DELETE TASK (Menghapus row SQL & dokumen BSON)
+### =========================================
+DELETE {{host}}/task/{{taskId}}

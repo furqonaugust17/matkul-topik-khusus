@@ -1,0 +1,25 @@
+# Compiled binaries and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binaries and coverage artifacts
+*.test
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Go workspace file (should not be checked in)
+go.work
+go.work.sum
+
+# Dependency directories (optional: only uncomment if you don't use Go modules)
+# vendor/
+
+# Local environment and IDE files
+.env
+.idea/
+.vscode/
