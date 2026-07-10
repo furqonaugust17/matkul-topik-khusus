@@ -10,18 +10,18 @@
 
 #### 1.1 Install & Konfigurasi RabbitMQ Module
 
-- [ ] Install `@golevelup/nestjs-rabbitmq` (atau `amqplib` manual)
-- [ ] Buat `RabbitMQModule` dengan konfigurasi:
+- [x] Install `@golevelup/nestjs-rabbitmq` (atau `amqplib` manual)
+- [x] Buat `RabbitMQModule` dengan konfigurasi:
   - Connection URI dari environment variable
   - Exchange: `eventhub.exchange` (type: `topic`)
   - Dead Letter Exchange: `eventhub.dlx` (type: `direct`)
-- [ ] Register module di `AppModule`
-- [ ] Environment variables:
+- [x] Register module di `AppModule`
+- [x] Environment variables:
   - `RABBITMQ_URL` (misal: `amqp://guest:guest@localhost:5672`)
 
 #### 1.2 Definisi Queue & Routing Key
 
-- [ ] Buat queue dan routing key untuk setiap event:
+- [x] Buat queue dan routing key untuk setiap event:
   | Queue | Routing Key | Fungsi |
   |---|---|---|
   | `order.created` | `order.created` | Notifikasi order baru |
@@ -33,16 +33,16 @@
   | `email.send` | `email.send` | Kirim email |
   | `dashboard.update` | `dashboard.update` | Update dashboard cache |
 
-- [ ] Buat Dead Letter Queue (DLQ) untuk setiap queue:
+- [x] Buat Dead Letter Queue (DLQ) untuk setiap queue:
   - `order.created.dlq`, `payment.completed.dlq`, dll.
   - Atau satu DLQ universal: `eventhub.dlq`
-- [ ] Konfigurasi queue arguments:
+- [x] Konfigurasi queue arguments:
   - `x-dead-letter-exchange`: `eventhub.dlx`
   - `x-dead-letter-routing-key`: queue name + `.dlq`
 
 #### 1.3 Producer Service
 
-- [ ] Buat `RabbitMQProducerService` dengan method publish per event:
+- [x] Buat `RabbitMQProducerService` dengan method publish per event:
   ```typescript
   async publishOrderCreated(payload: OrderCreatedPayload): Promise<void>
   async publishPaymentCompleted(payload: PaymentCompletedPayload): Promise<void>
@@ -50,16 +50,16 @@
   async publishSendEmail(payload: SendEmailPayload): Promise<void>
   async publishUpdateDashboard(payload: UpdateDashboardPayload): Promise<void>
   ```
-- [ ] Setiap message menyertakan:
+- [x] Setiap message menyertakan:
   - `messageId` (UUID, untuk idempotency tracking)
   - `timestamp`
   - `correlationId`
   - `payload`
-- [ ] Handle connection failure gracefully (log error, jangan crash app)
+- [x] Handle connection failure gracefully (log error, jangan crash app)
 
 #### 1.4 Consumer Base — Retry & Idempotency
 
-- [ ] Buat base consumer class / decorator pattern:
+- [x] Buat base consumer class / decorator pattern:
   ```typescript
   abstract class BaseConsumer {
     abstract handle(payload: any): Promise<void>;
@@ -69,34 +69,34 @@
     // Jika max retry tercapai → nack ke DLQ
   }
   ```
-- [ ] Implementasi idempotency check:
+- [x] Implementasi idempotency check:
   - Simpan processed `messageId` di Redis dengan TTL (misal 24 jam)
   - Key: `processed_message:{messageId}`
   - Cek sebelum proses: jika ada → skip (log "duplicate message")
   - Simpan setelah sukses proses
-- [ ] Implementasi retry policy:
+- [x] Implementasi retry policy:
   - Retry 1: delay 1 detik
   - Retry 2: delay 5 detik
   - Retry 3: delay 30 detik
   - Setelah 3x gagal → reject ke DLQ
-- [ ] Logging: setiap consume, retry, dan DLQ tercatat
+- [x] Logging: setiap consume, retry, dan DLQ tercatat
 
 #### 1.5 Wire Domain Events ke RabbitMQ Producer
 
-- [ ] Hubungkan `OrderCreatedEvent` handler → `publishOrderCreated()`
-- [ ] Hubungkan `PaymentCompletedEvent` handler → `publishPaymentCompleted()`, `publishGenerateTicket()`, `publishSendEmail()`
-- [ ] Hubungkan `OrderCancelledEvent` handler → `publishOrderCancelled()`
-- [ ] Hubungkan `OrderExpiredEvent` handler → `publishOrderExpired()`
-- [ ] Hubungkan `TicketCheckedInEvent` handler → `publishTicketCheckedIn()`
+- [x] Hubungkan `OrderCreatedEvent` handler → `publishOrderCreated()`
+- [x] Hubungkan `PaymentCompletedEvent` handler → `publishPaymentCompleted()`, `publishGenerateTicket()`, `publishSendEmail()`
+- [x] Hubungkan `OrderCancelledEvent` handler → `publishOrderCancelled()`
+- [x] Hubungkan `OrderExpiredEvent` handler → `publishOrderExpired()`
+- [x] Hubungkan `TicketCheckedInEvent` handler → `publishTicketCheckedIn()`
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] RabbitMQ terhubung dari NestJS tanpa error
-- [ ] Exchange, queue, dan DLQ terbuat otomatis saat startup
-- [ ] Producer bisa publish message ke setiap queue
-- [ ] Consumer base class memiliki retry dan idempotency
-- [ ] Duplicate message tidak diproses ulang
-- [ ] Message yang gagal 3x masuk ke DLQ
-- [ ] RabbitMQ Management UI menampilkan semua queue
+- [x] RabbitMQ terhubung dari NestJS tanpa error
+- [x] Exchange, queue, dan DLQ terbuat otomatis saat startup
+- [x] Producer bisa publish message ke setiap queue
+- [x] Consumer base class memiliki retry dan idempotency
+- [x] Duplicate message tidak diproses ulang
+- [x] Message yang gagal 3x masuk ke DLQ
+- [x] RabbitMQ Management UI menampilkan semua queue
