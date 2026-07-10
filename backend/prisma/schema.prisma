@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  ORGANIZER
+  CUSTOMER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum TicketStatus {
+  ISSUED
+  USED
+}
+
+enum NotificationType {
+  ORDER_CONFIRMATION
+  EMAIL_VERIFICATION
+  RESET_PASSWORD
+  TICKET_ISSUED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id                     String         @id @default(uuid()) @db.Uuid
+  email                  String         @unique
+  passwordHash           String
+  name                   String
+  role                   Role
+  isEmailVerified        Boolean        @default(false)
+  emailVerificationToken String?
+  resetPasswordToken     String?
+  resetPasswordExpiry    DateTime?
+  isDeleted              Boolean        @default(false)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  orders                 Order[]
+  events                 Event[]        @relation("OrganizerEvents")
+  notifications          Notification[]
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  events      Event[]
+}
+
+model Venue {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  address   String
+  capacity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events    Event[]
+}
+
+model Event {
+  id          String      @id @default(uuid()) @db.Uuid
+  organizerId String      @db.Uuid
+  categoryId  String      @db.Uuid
+  venueId     String      @db.Uuid
+  title       String
+  description String
+  startDate   DateTime
+  endDate     DateTime
+  status      EventStatus
+  imageUrl    String?
+  isDeleted   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  organizer   User        @relation("OrganizerEvents", fields: [organizerId], references: [id])
+  category    Category    @relation(fields: [categoryId], references: [id])
+  venue       Venue       @relation(fields: [venueId], references: [id])
+  ticketTypes TicketType[]
+
+  @@index([status])
+  @@index([startDate])
+  @@index([organizerId])
+}
+
+model TicketType {
+  id             String      @id @default(uuid()) @db.Uuid
+  eventId        String      @db.Uuid
+  name           String
+  description    String?
+  price          Decimal     @db.Decimal(10, 2)
+  stockTotal     Int
+  stockAvailable Int
+  version        Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  event          Event       @relation(fields: [eventId], references: [id])
+  orderItems     OrderItem[]
+}
+
+model Order {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  status      OrderStatus
+  totalAmount Decimal     @db.Decimal(10, 2)
+  expiresAt   DateTime
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id])
+  orderItems  OrderItem[]
+  payment     Payment?
+}
+
+model OrderItem {
+  id           String     @id @default(uuid()) @db.Uuid
+  orderId      String     @db.Uuid
+  ticketTypeId String     @db.Uuid
+  qty          Int
+  price        Decimal    @db.Decimal(10, 2)
+  createdAt    DateTime   @default(now())
+
+  order        Order      @relation(fields: [orderId], references: [id])
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+  tickets      Ticket[]
+}
+
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  orderId        String        @unique @db.Uuid
+  status         PaymentStatus
+  method         String?
+  idempotencyKey String        @unique
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  order          Order         @relation(fields: [orderId], references: [id])
+}
+
+model Ticket {
+  id          String       @id @default(uuid()) @db.Uuid
+  orderItemId String       @db.Uuid
+  qrToken     String       @unique
+  status      TicketStatus
+  usedAt      DateTime?
+  createdAt   DateTime     @default(now())
+
+  orderItem   OrderItem    @relation(fields: [orderItemId], references: [id])
+}
+
+model Notification {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @db.Uuid
+  type      NotificationType
+  subject   String
+  content   String
+  status    NotificationStatus
+  sentAt    DateTime?
+  createdAt DateTime           @default(now())
+
+  user      User               @relation(fields: [userId], references: [id])
+}
