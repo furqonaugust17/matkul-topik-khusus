@@ -9,6 +9,8 @@ import { GetOrderHandler } from './queries/get-order/get-order.handler';
 import { GetOrderHistoryHandler } from './queries/get-order-history/get-order-history.handler';
 import { GetEventOrdersHandler } from './queries/get-event-orders/get-event-orders.handler';
 import { ListOrdersHandler } from './queries/list-orders/list-orders.handler';
+import { OrderCreatedHandler } from './events/order-created.handler';
+import { OrderExpiredHandler } from './events/order-expired.handler';
 import { OrderExpiryCron } from './orders.cron';
 
 const CommandHandlers = [
@@ -23,6 +25,11 @@ const QueryHandlers = [
   ListOrdersHandler,
 ];
 
+const EventHandlers = [
+  OrderCreatedHandler,
+  OrderExpiredHandler,
+];
+
 @Module({
   imports: [CqrsModule, PrismaModule],
   controllers: [OrdersController],
@@ -31,6 +38,7 @@ const QueryHandlers = [
     OrderExpiryCron,
     ...CommandHandlers,
     ...QueryHandlers,
+    ...EventHandlers,
   ],
 })
 export class OrdersModule {}

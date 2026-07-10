@@ -10,13 +10,13 @@
 
 #### 5.1 Install NestJS CQRS Module
 
-- [ ] Install `@nestjs/cqrs`
-- [ ] Import `CqrsModule` di setiap module yang menggunakan command/query
-- [ ] Pastikan `CommandBus` dan `QueryBus` bisa di-inject di controller
+- [x] Install `@nestjs/cqrs`
+- [x] Import `CqrsModule` di setiap module yang menggunakan command/query
+- [x] Pastikan `CommandBus` dan `QueryBus` bisa di-inject di controller
 
 #### 5.2 Refactor — Buat Base Command & Query Pattern
 
-- [ ] Buat base class/interface untuk Command:
+- [x] Buat base class/interface untuk Command:
   ```typescript
   // Setiap command punya payload yang jelas
   export class CreateEventCommand {
@@ -26,13 +26,13 @@
     ) {}
   }
   ```
-- [ ] Buat base class/interface untuk Query:
+- [x] Buat base class/interface untuk Query:
   ```typescript
   export class GetEventQuery {
     constructor(public readonly eventId: string) {}
   }
   ```
-- [ ] Buat handler pattern:
+- [x] Buat handler pattern:
   ```typescript
   @CommandHandler(CreateEventCommand)
   export class CreateEventHandler implements ICommandHandler<CreateEventCommand> {
@@ -42,7 +42,7 @@
 
 #### 5.3 Refactor Controller — Gunakan CommandBus & QueryBus
 
-- [ ] Refactor semua controller agar menggunakan `CommandBus` dan `QueryBus`:
+- [x] Refactor semua controller agar menggunakan `CommandBus` dan `QueryBus`:
   ```typescript
   @Post()
   async create(@Body() dto: CreateEventDto, @CurrentUser() user: User) {
@@ -54,19 +54,19 @@
     return this.queryBus.execute(new GetEventQuery(id));
   }
   ```
-- [ ] Refactor modules yang sudah dibuat:
-  - [ ] Auth Module (Register, Login = Commands; Profile = Query)
-  - [ ] User Module (UpdateRole = Command; ListUsers, GetUser = Query)
-  - [ ] Category Module (Create/Update/Delete = Commands; List/Get = Queries)
-  - [ ] Venue Module (Create/Update/Delete = Commands; List/Get = Queries)
-  - [ ] Event Module (Create/Update/Publish/Delete = Commands; List/Get/Search = Queries)
-  - [ ] Ticket Module (Create/Update/Delete = Commands; List = Query)
-  - [ ] Order Module (Checkout/Cancel = Commands; History/Detail = Queries)
-  - [ ] Payment Module (Simulate = Command; GetStatus = Query)
+- [x] Refactor modules yang sudah dibuat:
+  - [x] Auth Module (Register, Login = Commands; Profile = Query)
+  - [x] User Module (UpdateRole = Command; ListUsers, GetUser = Query)
+  - [x] Category Module (Create/Update/Delete = Commands; List/Get = Queries)
+  - [x] Venue Module (Create/Update/Delete = Commands; List/Get = Queries)
+  - [x] Event Module (Create/Update/Publish/Delete = Commands; List/Get/Search = Queries)
+  - [x] Ticket Module (Create/Update/Delete = Commands; List = Query)
+  - [x] Order Module (Checkout/Cancel = Commands; History/Detail = Queries)
+  - [x] Payment Module (Simulate = Command; GetStatus = Query)
 
 #### 5.4 Folder Structure per Module
 
-- [ ] Reorganisasi setiap module menjadi struktur CQRS:
+- [x] Reorganisasi setiap module menjadi struktur CQRS:
   ```
   src/modules/{module-name}/
   ├── commands/
@@ -93,13 +93,13 @@
 
 #### 5.5 Event Bus (Domain Events)
 
-- [ ] Buat domain events yang bisa dipublish oleh command handlers:
+- [x] Buat domain events yang bisa dipublish oleh command handlers:
   ```typescript
   export class OrderCreatedEvent {
     constructor(public readonly orderId: string, public readonly userId: string) {}
   }
   ```
-- [ ] Register event handlers:
+- [x] Register event handlers:
   ```typescript
   @EventsHandler(OrderCreatedEvent)
   export class OrderCreatedHandler implements IEventHandler<OrderCreatedEvent> {
@@ -108,19 +108,19 @@
     }
   }
   ```
-- [ ] Daftar domain events yang perlu dibuat (persiapan untuk RabbitMQ):
-  - [ ] `OrderCreatedEvent`
-  - [ ] `OrderCancelledEvent`
-  - [ ] `OrderExpiredEvent`
-  - [ ] `PaymentCompletedEvent`
-  - [ ] `TicketCheckedInEvent`
+- [x] Daftar domain events yang perlu dibuat (persiapan untuk RabbitMQ):
+  - [x] `OrderCreatedEvent`
+  - [x] `OrderCancelledEvent`
+  - [x] `OrderExpiredEvent`
+  - [x] `PaymentCompletedEvent`
+  - [x] `TicketCheckedInEvent`
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Semua module menggunakan CommandBus dan QueryBus
-- [ ] Command dan Query terpisah di folder masing-masing
-- [ ] Controller tidak langsung memanggil service/repository, melainkan via Bus
-- [ ] Domain events terdefinisi dan siap digunakan oleh RabbitMQ consumers
-- [ ] Codebase terorganisasi sesuai CQRS ringan
+- [x] Semua module menggunakan CommandBus dan QueryBus
+- [x] Command dan Query terpisah di folder masing-masing
+- [x] Controller tidak langsung memanggil service/repository, melainkan via Bus
+- [x] Domain events terdefinisi dan siap digunakan oleh RabbitMQ consumers
+- [x] Codebase terorganisasi sesuai CQRS ringan
