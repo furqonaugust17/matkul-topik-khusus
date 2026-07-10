@@ -11,16 +11,22 @@ import { TicketCheckedInHandler } from './events/ticket-checked-in.handler';
 import { QrTokenService } from './qr-token.service';
 import { GenerateTicketConsumer } from './consumers/generate-ticket.consumer';
 import { MyTicketsController } from './my-tickets.controller';
-
+import { CheckInController } from './check-in.controller';
+import { CheckInTicketHandler } from './commands/check-in-ticket/check-in-ticket.handler';
+import { ValidateTicketHandler } from './queries/validate-ticket/validate-ticket.handler';
+import { GetCheckInStatsHandler } from './queries/get-check-in-stats/get-check-in-stats.handler';
 
 const CommandHandlers = [
   CreateTicketTypeHandler,
   UpdateTicketTypeHandler,
   DeleteTicketTypeHandler,
+  CheckInTicketHandler,
 ];
 
 const QueryHandlers = [
   GetTicketTypesHandler,
+  ValidateTicketHandler,
+  GetCheckInStatsHandler,
 ];
 
 const EventHandlers = [
@@ -29,7 +35,7 @@ const EventHandlers = [
 
 @Module({
   imports: [CqrsModule, PrismaModule],
-  controllers: [TicketsController, MyTicketsController],
+  controllers: [TicketsController, MyTicketsController, CheckInController],
   providers: [
     TicketsService,
     QrTokenService,

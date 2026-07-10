@@ -10,15 +10,15 @@
 
 #### 4.1 Module Setup
 
-- [ ] Buat `CheckInModule` (atau tambahkan ke `TicketModule`)
-- [ ] Buat `CheckInController` dengan prefix `/api/v1/check-in`
-- [ ] Buat `CheckInService`
+- [x] Buat `CheckInModule` (atau tambahkan ke `TicketModule`)
+- [x] Buat `CheckInController` dengan prefix `/api/v1/check-in`
+- [x] Buat `CheckInService`
 
 #### 4.2 Check-in Endpoint
 
-- [ ] Buat `CheckInDto`:
+- [x] Buat `CheckInDto`:
   - `qrToken` (IsNotEmpty, IsString)
-- [ ] Buat `CheckInTicketCommand` dan handler:
+- [x] Buat `CheckInTicketCommand` dan handler:
   1. **Verify QR token** menggunakan `QrTokenService.verifyTicketToken()`:
      - Jika token tidak valid (signature salah/expired) → return `{ status: 'INVALID', message: 'QR code tidak valid' }`
   2. **Cari tiket** berdasarkan `ticketId` dari decoded token:
@@ -47,22 +47,22 @@
        }
      }
      ```
-- [ ] Buat endpoint `POST /api/v1/check-in`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` — staff/organizer
-- [ ] Dokumentasi Swagger
+- [x] Buat endpoint `POST /api/v1/check-in`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` — staff/organizer
+- [x] Dokumentasi Swagger
 
 #### 4.3 Ownership Check pada Check-in
 
-- [ ] Organizer hanya bisa check-in tiket untuk event miliknya:
+- [x] Organizer hanya bisa check-in tiket untuk event miliknya:
   1. Decode QR token → dapatkan `eventId`
   2. Cek `event.organizerId === currentUser.id` (kecuali Admin/Super Admin)
   3. Jika bukan event miliknya → throw `ForbiddenException`
 
 #### 4.4 Bulk Check-in Status
 
-- [ ] Buat endpoint `GET /api/v1/events/:eventId/check-in/stats`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` + ownership check
-- [ ] Response:
+- [x] Buat endpoint `GET /api/v1/events/:eventId/check-in/stats`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` + ownership check
+- [x] Response:
   ```json
   {
     "eventId": "uuid",
@@ -77,20 +77,20 @@
     ]
   }
   ```
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 4.5 Validate Ticket (tanpa Check-in)
 
-- [ ] Buat endpoint `POST /api/v1/check-in/validate` (read-only, tidak mengubah status):
+- [x] Buat endpoint `POST /api/v1/check-in/validate` (read-only, tidak mengubah status):
   - Sama seperti check-in tapi **tidak** mengubah status tiket ke USED
   - Berguna untuk verifikasi tanpa consume tiket
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Response sama dengan check-in tapi tanpa side effect
-- [ ] Dokumentasi Swagger
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Response sama dengan check-in tapi tanpa side effect
+- [x] Dokumentasi Swagger
 
 #### 4.6 Prevent Race Condition pada Check-in
 
-- [ ] Pastikan dua scan bersamaan untuk tiket yang sama tidak menghasilkan double check-in:
+- [x] Pastikan dua scan bersamaan untuk tiket yang sama tidak menghasilkan double check-in:
   - Gunakan `UPDATE ... WHERE status = 'ISSUED'` yang atomik
   - Jika affected rows = 0 → berarti sudah di-check-in oleh scan lain
   - Return `ALREADY_USED`
@@ -99,10 +99,10 @@
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Check-in berhasil mengubah status tiket dari ISSUED → USED
-- [ ] QR token yang tidak valid return status INVALID
-- [ ] Tiket yang sudah digunakan return status ALREADY_USED
-- [ ] Organizer hanya bisa check-in tiket event miliknya
-- [ ] Statistik check-in tersedia per event
-- [ ] Race condition pada check-in concurrent ditangani
-- [ ] Semua endpoint terdokumentasi di Swagger
+- [x] Check-in berhasil mengubah status tiket dari ISSUED → USED
+- [x] QR token yang tidak valid return status INVALID
+- [x] Tiket yang sudah digunakan return status ALREADY_USED
+- [x] Organizer hanya bisa check-in tiket event miliknya
+- [x] Statistik check-in tersedia per event
+- [x] Race condition pada check-in concurrent ditangani
+- [x] Semua endpoint terdokumentasi di Swagger
