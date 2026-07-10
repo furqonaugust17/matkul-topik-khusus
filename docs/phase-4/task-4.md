@@ -10,16 +10,16 @@
 
 #### 4.1 Module Setup
 
-- [ ] Buat `PaymentModule`
-- [ ] Buat `PaymentController` dengan prefix `/api/v1/payments`
-- [ ] Buat `PaymentService`
+- [x] Buat `PaymentModule`
+- [x] Buat `PaymentController` dengan prefix `/api/v1/payments`
+- [x] Buat `PaymentService`
 
 #### 4.2 Simulate Payment Endpoint
 
-- [ ] Buat `SimulatePaymentDto`:
+- [x] Buat `SimulatePaymentDto`:
   - `status` (IsEnum: 'SUCCESS' | 'FAILED') — simulasi hasil pembayaran
   - `method` (IsOptional, IsString) — misal: "BANK_TRANSFER", "E_WALLET"
-- [ ] Buat `SimulatePaymentCommand` dan handler:
+- [x] Buat `SimulatePaymentCommand` dan handler:
   1. Cari payment berdasarkan `orderId`
   2. Validasi order ada dan status `PENDING`
   3. Validasi order belum expired (`expiresAt > now`)
@@ -37,22 +37,22 @@
      c. Kembalikan stock tiket (dalam transaction)
      d. Publish `OrderCancelled` event ke RabbitMQ
   7. Return payment detail
-- [ ] Buat endpoint `POST /api/v1/payments/:orderId/simulate`
-- [ ] Guard: `@Auth(CUSTOMER)` — hanya pemilik order yang bisa simulate
-- [ ] Validasi ownership: `order.userId === currentUser.id`
-- [ ] Dokumentasi Swagger
+- [x] Buat endpoint `POST /api/v1/payments/:orderId/simulate`
+- [x] Guard: `@Auth(CUSTOMER)` — hanya pemilik order yang bisa simulate
+- [x] Validasi ownership: `order.userId === currentUser.id`
+- [x] Dokumentasi Swagger
 
 #### 4.3 Idempotency Implementation
 
-- [ ] Gunakan field `idempotencyKey` di Payment:
+- [x] Gunakan field `idempotencyKey` di Payment:
   - Key sudah di-generate saat order dibuat
   - Cek di awal: jika payment dengan key ini sudah status SUCCESS/FAILED → return cached result
-- [ ] Alternatif: cek status payment langsung — jika bukan PENDING, return error "Payment already processed"
-- [ ] Pastikan proses payment di-wrap dalam database transaction
+- [x] Alternatif: cek status payment langsung — jika bukan PENDING, return error "Payment already processed"
+- [x] Pastikan proses payment di-wrap dalam database transaction
 
 #### 4.4 Payment Webhook Simulator (Opsional)
 
-- [ ] Buat endpoint tambahan `POST /api/v1/payments/webhook/simulate`:
+- [x] Buat endpoint tambahan `POST /api/v1/payments/webhook/simulate`:
   - Menerima payload:
     ```json
     {
@@ -64,22 +64,22 @@
   - **Tidak perlu auth** (simulasi callback dari payment gateway)
   - Idempotent: request duplikat dengan `idempotencyKey` yang sama tidak diproses ulang
   - Ini berguna untuk testing skenario dimana payment confirmation datang dari luar (callback)
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 4.5 Get Payment Status
 
-- [ ] Buat endpoint `GET /api/v1/payments/:orderId`
-- [ ] Guard: `@Auth(CUSTOMER, ORGANIZER, ADMIN, SUPER_ADMIN)` dengan ownership check
-- [ ] Response: `{ id, orderId, status, method, paidAt, idempotencyKey }`
-- [ ] Dokumentasi Swagger
+- [x] Buat endpoint `GET /api/v1/payments/:orderId`
+- [x] Guard: `@Auth(CUSTOMER, ORGANIZER, ADMIN, SUPER_ADMIN)` dengan ownership check
+- [x] Response: `{ id, orderId, status, method, paidAt, idempotencyKey }`
+- [x] Dokumentasi Swagger
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Payment simulation SUCCESS mengubah order ke PAID
-- [ ] Payment simulation FAILED mengubah order ke CANCELLED dan mengembalikan stock
-- [ ] Idempotency berfungsi — request duplikat tidak memproses ulang
-- [ ] Event `PaymentCompleted` di-publish ke RabbitMQ setelah payment sukses
-- [ ] Stock dikembalikan secara atomik saat payment gagal
-- [ ] Semua endpoint terdokumentasi di Swagger
+- [x] Payment simulation SUCCESS mengubah order ke PAID
+- [x] Payment simulation FAILED mengubah order ke CANCELLED dan mengembalikan stock
+- [x] Idempotency berfungsi — request duplikat tidak memproses ulang
+- [x] Event `PaymentCompleted` di-publish ke RabbitMQ setelah payment sukses
+- [x] Stock dikembalikan secara atomik saat payment gagal
+- [x] Semua endpoint terdokumentasi di Swagger

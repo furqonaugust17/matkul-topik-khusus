@@ -20,6 +20,7 @@ import { VenuesModule } from './modules/venues/venues.module';
 import { EventsModule } from './modules/events/events.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { OrdersModule } from './modules/orders/orders.module';
     EventsModule,
     TicketsModule,
     OrdersModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [
