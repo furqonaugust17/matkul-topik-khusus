@@ -10,13 +10,13 @@
 
 #### 1.1 Module Setup
 
-- [ ] Buat `OrderModule`
-- [ ] Buat `OrderController` dengan prefix `/api/v1/orders`
-- [ ] Buat `OrderService`
+- [x] Buat `OrderModule`
+- [x] Buat `OrderController` dengan prefix `/api/v1/orders`
+- [x] Buat `OrderService`
 
 #### 1.2 Checkout DTO
 
-- [ ] Buat `CreateOrderDto` (CheckoutDto):
+- [x] Buat `CreateOrderDto` (CheckoutDto):
   ```typescript
   {
     items: [
@@ -27,14 +27,14 @@
     ]
   }
   ```
-- [ ] Buat `OrderItemDto` dengan validasi:
+- [x] Buat `OrderItemDto` dengan validasi:
   - `ticketTypeId` (IsUUID, IsNotEmpty)
   - `qty` (IsInt, Min 1, Max 10)
-- [ ] Validasi: `items` array minimal 1 item, maksimal 5 jenis tiket per order
+- [x] Validasi: `items` array minimal 1 item, maksimal 5 jenis tiket per order
 
 #### 1.3 Checkout Command Handler
 
-- [ ] Buat `CreateOrderCommand` dan handler — ini adalah **bagian paling kritikal** di seluruh project:
+- [x] Buat `CreateOrderCommand` dan handler — ini adalah **bagian paling kritikal** di seluruh project:
 
   **Alur checkout:**
   1. Validasi user sudah `isEmailVerified` → jika belum, throw error
@@ -67,15 +67,15 @@
   6. (Opsional) Publish `OrderCreated` event ke RabbitMQ
   7. Return order detail
 
-- [ ] Implementasi retry logic untuk optimistic lock failure (max 3 retry)
+- [x] Implementasi retry logic untuk optimistic lock failure (max 3 retry)
 
 #### 1.4 Checkout Endpoint
 
-- [ ] Buat endpoint `POST /api/v1/orders/checkout`
-- [ ] Guard: `@Auth(CUSTOMER)`
-- [ ] Rate limiting: max 5 checkout per menit per user
-- [ ] Response: order detail termasuk `expiresAt`
-- [ ] Dokumentasi Swagger:
+- [x] Buat endpoint `POST /api/v1/orders/checkout`
+- [x] Guard: `@Auth(CUSTOMER)`
+- [x] Rate limiting: max 5 checkout per menit per user
+- [x] Response: order detail termasuk `expiresAt`
+- [x] Dokumentasi Swagger:
   - 201: Order berhasil dibuat
   - 400: Validasi gagal / stok habis
   - 401: Belum login
@@ -84,18 +84,18 @@
 
 #### 1.5 Validasi Business Rules
 
-- [ ] Cek user tidak memiliki order PENDING lain untuk event yang sama (opsional, cegah abuse)
-- [ ] Cek total qty per ticket type tidak melebihi batas (misal max 10 tiket per jenis per user per event)
-- [ ] Pastikan harga yang digunakan adalah harga saat checkout (snapshot), bukan reference
+- [x] Cek user tidak memiliki order PENDING lain untuk event yang sama (opsional, cegah abuse)
+- [x] Cek total qty per ticket type tidak melebihi batas (misal max 10 tiket per jenis per user per event)
+- [x] Pastikan harga yang digunakan adalah harga saat checkout (snapshot), bukan reference
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Checkout berhasil membuat order PENDING dan mereservasi stock
-- [ ] Stock berkurang secara atomik (tidak ada oversell)
-- [ ] Optimistic locking berfungsi saat concurrent checkout
-- [ ] Order memiliki `expiresAt` yang di-set saat checkout
-- [ ] Payment record otomatis dibuat bersama order
-- [ ] User tanpa email verified tidak bisa checkout
-- [ ] Endpoint terdokumentasi di Swagger
+- [x] Checkout berhasil membuat order PENDING dan mereservasi stock
+- [x] Stock berkurang secara atomik (tidak ada oversell)
+- [x] Optimistic locking berfungsi saat concurrent checkout
+- [x] Order memiliki `expiresAt` yang di-set saat checkout
+- [x] Payment record otomatis dibuat bersama order
+- [x] User tanpa email verified tidak bisa checkout
+- [x] Endpoint terdokumentasi di Swagger
