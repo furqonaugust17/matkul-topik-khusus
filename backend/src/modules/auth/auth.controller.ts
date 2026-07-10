@@ -31,12 +31,13 @@ import { Req } from '@nestjs/common';
 @ApiTags('Auth')
 @Controller('api/v1/auth')
 @UseGuards(ThrottlerGuard)
+@Throttle({ default: { limit: 10, ttl: 60000 } })
 export class AuthController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 5, ttl: 900000 } }) // 5 requests per 15 minutes
+  @Throttle({ auth: { limit: 5, ttl: 900000 } })
   @ApiOperation({ summary: 'Registrasi user baru' })
   @ApiBody({ type: RegisterDto })
   @ApiResponse({ status: 201, description: 'Registrasi berhasil, email verifikasi dikirim.' })
@@ -73,7 +74,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 5, ttl: 900000 } }) // 5 requests per 15 minutes
+  @Throttle({ auth: { limit: 5, ttl: 900000 } })
   @ApiOperation({ summary: 'Login user' })
   @ApiBody({ type: LoginDto })
   @ApiResponse({ status: 200, description: 'Login berhasil.' })

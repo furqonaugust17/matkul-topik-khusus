@@ -45,9 +45,20 @@ import { RabbitmqModule } from './modules/rabbitmq/rabbitmq.module';
       useFactory: (config: ConfigService) => ({
         throttlers: [
           {
+            name: 'default',
             ttl: 60000, // 60 seconds
             limit: 100, // 100 requests per minute
           },
+          {
+            name: 'auth',
+            ttl: 900000, // 15 minutes
+            limit: 5,
+          },
+          {
+            name: 'checkout',
+            ttl: 60000, // 1 minute
+            limit: 5,
+          }
         ],
         storage: new ThrottlerStorageRedisService(
           `redis://${config.get('REDIS_HOST') || 'redis'}:${config.get('REDIS_PORT') || 6379}`

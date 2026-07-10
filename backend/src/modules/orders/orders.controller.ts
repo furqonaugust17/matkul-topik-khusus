@@ -8,7 +8,7 @@ import { Auth } from '../../common/decorators/auth.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import { SkipThrottle, Throttle } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Orders')
 @Controller('api/v1/orders')
@@ -17,7 +17,7 @@ export class OrdersController {
 
   @Post('checkout')
   @Auth(Role.CUSTOMER)
-  @Throttle({ default: { limit: 5, ttl: 60000 } }) // max 5 requests per 60 seconds
+  @Throttle({ checkout: { limit: 5, ttl: 60000 } }) // max 5 requests per 60 seconds
   @ApiOperation({ summary: 'Checkout and create a new order (reservasi tiket)' })
   @ApiResponse({ status: 201, description: 'Order successfully created with PENDING status' })
   @ApiResponse({ status: 400, description: 'Bad Request / Stock Depleted / Invalid Event' })

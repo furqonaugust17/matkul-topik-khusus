@@ -10,8 +10,8 @@
 
 #### 2.1 Redis Module Setup
 
-- [ ] Install `ioredis` (atau `@nestjs/cache-manager` dengan `cache-manager-redis-yet`)
-- [ ] Buat `RedisModule` dan `RedisService` (jika belum ada dari Phase 2):
+- [x] Install `ioredis` (atau `@nestjs/cache-manager` dengan `cache-manager-redis-yet`)
+- [x] Buat `RedisModule` dan `RedisService` (jika belum ada dari Phase 2):
   ```typescript
   @Injectable()
   export class RedisService {
@@ -23,7 +23,7 @@
     async delByPattern(pattern: string): Promise<void>;
   }
   ```
-- [ ] Register sebagai global module
+- [x] Register sebagai global module
 
 #### 2.2 Cache Decorator / Interceptor
 
@@ -37,57 +37,57 @@
 
 #### 2.3 Implementasi Cache per Entity
 
-- [ ] **Event Detail Cache** (`event:detail:{id}`):
+- [x] **Event Detail Cache** (`event:detail:{id}`):
   - Cache saat `GET /api/v1/events/:id`
   - TTL: 5 menit
   - **Invalidate**: saat event di-update, publish, cancel, atau delete
   - Implementasi invalidation di `UpdateEventHandler`, `PublishEventHandler`, dll.
 
-- [ ] **Event List Cache** (`event:list:{queryHash}`):
+- [x] **Event List Cache** (`event:list:{queryHash}`):
   - Cache saat `GET /api/v1/events` (hash dari query params sebagai key)
   - TTL: 30 detik (data berubah sering)
   - Invalidate: saat ada event baru di-publish atau event existing di-update
 
-- [ ] **Popular Events Cache** (`event:popular`):
+- [x] **Popular Events Cache** (`event:popular`):
   - Cache daftar event dengan tiket terjual terbanyak
   - TTL: 60 detik
   - Invalidate: on `PaymentCompleted`
 
-- [ ] **User Profile Cache** (`user:profile:{id}`):
+- [x] **User Profile Cache** (`user:profile:{id}`):
   - Cache saat `GET /api/v1/users/me`
   - TTL: 5 menit
   - Invalidate: saat profile di-update
 
 #### 2.4 Dashboard Cache
 
-- [ ] **Dashboard Summary** (`dashboard:summary`):
+- [x] **Dashboard Summary** (`dashboard:summary`):
   - Cache statistik: total events, total tiket terjual, total revenue
   - TTL: 60 detik
   - Invalidate: via RabbitMQ consumer `dashboard.update` yang menulis ulang cache
 
-- [ ] **Dashboard Sales** (`dashboard:sales:{period}`):
+- [x] **Dashboard Sales** (`dashboard:sales:{period}`):
   - Cache sales data per periode
   - TTL: 60 detik
 
 #### 2.5 Cache Invalidation via RabbitMQ Consumer
 
-- [ ] Buat consumer `DashboardUpdateConsumer`:
+- [x] Buat consumer `DashboardUpdateConsumer`:
   1. Listen queue `dashboard.update`
   2. Recalculate dashboard statistics dari database
   3. Tulis ulang cache `dashboard:summary` dan `dashboard:sales`
   4. Log: "Dashboard cache updated"
-- [ ] Trigger: setelah `PaymentCompleted`, `OrderCancelled`, `OrderExpired`
+- [x] Trigger: setelah `PaymentCompleted`, `OrderCancelled`, `OrderExpired`
 
 #### 2.6 Rate Limiting dengan Redis Store
 
-- [ ] Konfigurasi `@nestjs/throttler` untuk menggunakan Redis sebagai storage:
+- [x] Konfigurasi `@nestjs/throttler` untuk menggunakan Redis sebagai storage:
   ```typescript
   ThrottlerModule.forRoot({
     storage: new ThrottlerStorageRedisService(redisClient),
   })
   ```
-- [ ] Cache key: `ratelimit:{ip}:{endpoint}`
-- [ ] Konfigurasi rate limit per endpoint:
+- [x] Cache key: `ratelimit:{ip}:{endpoint}`
+- [x] Konfigurasi rate limit per endpoint:
   | Endpoint Group | Limit |
   |---|---|
   | Auth (login, register) | 5 req / 15 menit |
@@ -98,9 +98,9 @@
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Redis cache berfungsi untuk event detail, event list, popular events
-- [ ] Dashboard cache diupdate via RabbitMQ consumer
-- [ ] Cache invalidation berfungsi saat data berubah
-- [ ] TTL sesuai dengan spesifikasi di PRD
-- [ ] Rate limiting menggunakan Redis sebagai store
-- [ ] Tidak ada stale cache yang bertahan lebih lama dari TTL
+- [x] Redis cache berfungsi untuk event detail, event list, popular events
+- [x] Dashboard cache diupdate via RabbitMQ consumer
+- [x] Cache invalidation berfungsi saat data berubah
+- [x] TTL sesuai dengan spesifikasi di PRD
+- [x] Rate limiting menggunakan Redis sebagai store
+- [x] Tidak ada stale cache yang bertahan lebih lama dari TTL
