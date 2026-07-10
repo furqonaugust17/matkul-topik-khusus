@@ -17,6 +17,7 @@ import { UsersModule } from './modules/users/users.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { VenuesModule } from './modules/venues/venues.module';
 import { EventsModule } from './modules/events/events.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { EventsModule } from './modules/events/events.module';
     CategoriesModule,
     VenuesModule,
     EventsModule,
+    TicketsModule,
   ],
   controllers: [AppController],
   providers: [

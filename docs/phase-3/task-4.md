@@ -10,45 +10,45 @@
 
 #### 4.1 Module Setup
 
-- [ ] Buat `TicketModule`
-- [ ] Buat `TicketController` dengan prefix `/api/v1/events/:eventId/ticket-types`
-- [ ] Buat `TicketService`
+- [x] Buat `TicketModule`
+- [x] Buat `TicketController` dengan prefix `/api/v1/events/:eventId/ticket-types`
+- [x] Buat `TicketService`
 
 #### 4.2 Create Ticket Type
 
-- [ ] Buat `CreateTicketTypeDto`:
+- [x] Buat `CreateTicketTypeDto`:
   - `name` (IsNotEmpty, MaxLength 100) — misal: "VIP", "Regular", "Early Bird"
   - `description` (IsOptional, MaxLength 500)
   - `price` (IsNumber, Min 0) — bisa 0 untuk tiket gratis
   - `stockTotal` (IsInt, Min 1)
-- [ ] Buat `CreateTicketTypeCommand` dan handler:
+- [x] Buat `CreateTicketTypeCommand` dan handler:
   1. Validasi event exists dan milik organizer yang login (ownership check)
   2. Validasi event status harus `DRAFT` (tidak bisa tambah tiket ke event yang sudah published)
   3. Set `stockAvailable = stockTotal`
   4. Set `version = 0`
   5. Simpan ke database
   6. Return ticket type yang dibuat
-- [ ] Buat endpoint `POST /api/v1/events/:eventId/ticket-types`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Dokumentasi Swagger
+- [x] Buat endpoint `POST /api/v1/events/:eventId/ticket-types`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Dokumentasi Swagger
 
 #### 4.3 Get Ticket Types by Event
 
-- [ ] Buat endpoint `GET /api/v1/events/:eventId/ticket-types`
-- [ ] Public
-- [ ] Return semua ticket type untuk event tertentu:
+- [x] Buat endpoint `GET /api/v1/events/:eventId/ticket-types`
+- [x] Public
+- [x] Return semua ticket type untuk event tertentu:
   - `id`, `name`, `description`, `price`, `stockTotal`, `stockAvailable`
   - **Jangan** tampilkan field `version` ke public
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 4.4 Update Ticket Type
 
-- [ ] Buat `UpdateTicketTypeDto`:
+- [x] Buat `UpdateTicketTypeDto`:
   - `name` (IsOptional)
   - `description` (IsOptional)
   - `price` (IsOptional, Min 0)
   - `stockTotal` (IsOptional, Min 1)
-- [ ] Buat `UpdateTicketTypeCommand` dan handler:
+- [x] Buat `UpdateTicketTypeCommand` dan handler:
   1. Validasi event ownership
   2. Validasi: jika event sudah `PUBLISHED`:
      - Tidak bisa mengurangi `stockTotal` di bawah jumlah yang sudah terjual
@@ -58,23 +58,23 @@
      newStockAvailable = stockAvailable + (newStockTotal - oldStockTotal)
      ```
   4. Update field lainnya
-- [ ] Buat endpoint `PATCH /api/v1/events/:eventId/ticket-types/:ticketTypeId`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Dokumentasi Swagger
+- [x] Buat endpoint `PATCH /api/v1/events/:eventId/ticket-types/:ticketTypeId`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Dokumentasi Swagger
 
 #### 4.5 Delete Ticket Type
 
-- [ ] Buat endpoint `DELETE /api/v1/events/:eventId/ticket-types/:ticketTypeId`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Validasi:
+- [x] Buat endpoint `DELETE /api/v1/events/:eventId/ticket-types/:ticketTypeId`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Validasi:
   - Event harus masih `DRAFT`
   - Tidak bisa hapus ticket type yang sudah memiliki order
-- [ ] Handle not found → 404
-- [ ] Dokumentasi Swagger
+- [x] Handle not found → 404
+- [x] Dokumentasi Swagger
 
 #### 4.6 Optimistic Locking Utility
 
-- [ ] Buat utility function `decrementStockWithOptimisticLock`:
+- [x] Buat utility function `decrementStockWithOptimisticLock`:
   ```typescript
   async decrementStock(
     ticketTypeId: string,
@@ -97,7 +97,7 @@
     return prisma.ticketType.findUnique({ where: { id: ticketTypeId } });
   }
   ```
-- [ ] Buat utility function `incrementStock` untuk mengembalikan stock (saat order cancel/expire):
+- [x] Buat utility function `incrementStock` untuk mengembalikan stock (saat order cancel/expire):
   ```typescript
   async incrementStock(ticketTypeId: string, qty: number): Promise<void> {
     await prisma.ticketType.update({
@@ -109,16 +109,16 @@
     });
   }
   ```
-- [ ] Buat retry wrapper untuk optimistic lock conflict (max 3 retry)
+- [x] Buat retry wrapper untuk optimistic lock conflict (max 3 retry)
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] CRUD ticket type berfungsi lengkap
-- [ ] Ownership check berfungsi (organizer hanya kelola tiket event miliknya)
-- [ ] Stock management konsisten (stockAvailable selalu ≥ 0)
-- [ ] Optimistic locking utility siap digunakan oleh Order module
-- [ ] Tidak bisa menghapus ticket type yang sudah ada ordernya
-- [ ] Stock tidak bisa dikurangi di bawah jumlah yang sudah terjual
-- [ ] Semua endpoint terdokumentasi di Swagger
+- [x] CRUD ticket type berfungsi lengkap
+- [x] Ownership check berfungsi (organizer hanya kelola tiket event miliknya)
+- [x] Stock management konsisten (stockAvailable selalu ≥ 0)
+- [x] Optimistic locking utility siap digunakan oleh Order module
+- [x] Tidak bisa menghapus ticket type yang sudah ada ordernya
+- [x] Stock tidak bisa dikurangi di bawah jumlah yang sudah terjual
+- [x] Semua endpoint terdokumentasi di Swagger
