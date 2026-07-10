@@ -16,6 +16,7 @@ import { RedisModule } from './modules/redis/redis.module';
 import { UsersModule } from './modules/users/users.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { VenuesModule } from './modules/venues/venues.module';
+import { EventsModule } from './modules/events/events.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { VenuesModule } from './modules/venues/venues.module';
     UsersModule,
     CategoriesModule,
     VenuesModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,0 +1,49 @@
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { GetMyEventsQuery } from './get-my-events.query';
+import { PrismaService } from '../../../../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
+
+@QueryHandler(GetMyEventsQuery)
+export class GetMyEventsHandler implements IQueryHandler<GetMyEventsQuery> {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async execute(query: GetMyEventsQuery) {
+    const { dto, userId } = query;
+    const { page = 1, limit = 10, status } = dto;
+    const skip = (page - 1) * limit;
+    const take = limit;
+
+    const where: Prisma.EventWhereInput = {
+      organizerId: userId,
+      isDeleted: false,
+    };
+
+    if (status) {
+      where.status = status;
+    }
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          category: true,
+          venue: true,
+        },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    return {
+      data: events,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+}
