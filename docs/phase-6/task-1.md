@@ -10,23 +10,23 @@
 
 #### 1.1 Module Setup
 
-- [ ] Buat `DashboardModule`
-- [ ] Buat `DashboardController` dengan prefix `/api/v1/dashboard`
-- [ ] Buat `DashboardService`
+- [x] Buat `DashboardModule`
+- [x] Buat `DashboardController` dengan prefix `/api/v1/dashboard`
+- [x] Buat `DashboardService`
 
 #### 1.2 Dashboard Summary (Admin)
 
-- [ ] Buat `GetDashboardSummaryQuery` dan handler:
+- [x] Buat `GetDashboardSummaryQuery` dan handler:
   - Total events (by status)
   - Total tiket terjual (sum qty dari OrderItem dengan order PAID)
   - Total revenue (sum totalAmount dari order PAID)
   - Total users (by role)
   - Total orders (by status)
   - Event aktif (PUBLISHED dan belum lewat startDate)
-- [ ] Buat endpoint `GET /api/v1/dashboard/summary`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN)`
-- [ ] Caching: gunakan Redis key `dashboard:summary` dengan TTL 60 detik
-- [ ] Response:
+- [x] Buat endpoint `GET /api/v1/dashboard/summary`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN)`
+- [x] Caching: gunakan Redis key `dashboard:summary` dengan TTL 60 detik
+- [x] Response:
   ```json
   {
     "totalEvents": 25,
@@ -43,14 +43,14 @@
     }
   }
   ```
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 1.3 Dashboard Summary (Organizer)
 
-- [ ] Buat endpoint `GET /api/v1/dashboard/organizer/summary`
-- [ ] Guard: `@Auth(ORGANIZER)`
-- [ ] Filter: hanya data dari event milik organizer yang login
-- [ ] Response:
+- [x] Buat endpoint `GET /api/v1/dashboard/organizer/summary`
+- [x] Guard: `@Auth(ORGANIZER)`
+- [x] Filter: hanya data dari event milik organizer yang login
+- [x] Response:
   ```json
   {
     "totalEvents": 5,
@@ -60,13 +60,13 @@
     "totalOrders": 50
   }
   ```
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 1.4 Sales Report per Event
 
-- [ ] Buat endpoint `GET /api/v1/dashboard/sales/events/:eventId`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` + ownership check
-- [ ] Response:
+- [x] Buat endpoint `GET /api/v1/dashboard/sales/events/:eventId`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)` + ownership check
+- [x] Response:
   ```json
   {
     "eventId": "uuid",
@@ -94,18 +94,18 @@
     "orderCount": 120
   }
   ```
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 1.5 Sales Report per Periode
 
-- [ ] Buat endpoint `GET /api/v1/dashboard/sales`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Query params:
+- [x] Buat endpoint `GET /api/v1/dashboard/sales`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Query params:
   - `dateFrom` (IsDateString) — wajib
   - `dateTo` (IsDateString) — wajib
   - `eventId` (IsUUID, opsional) — filter by specific event
   - `groupBy` (Enum: 'day' | 'week' | 'month')
-- [ ] Response: array of sales data grouped by period:
+- [x] Response: array of sales data grouped by period:
   ```json
   {
     "period": "2026-07-01",
@@ -114,28 +114,28 @@
     "orderCount": 20
   }
   ```
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 1.6 Export Report (CSV)
 
-- [ ] Buat endpoint `GET /api/v1/dashboard/sales/export`
-- [ ] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
-- [ ] Query params: sama dengan sales report per periode
-- [ ] Response: file CSV download
+- [x] Buat endpoint `GET /api/v1/dashboard/sales/export`
+- [x] Guard: `@Auth(SUPER_ADMIN, ADMIN, ORGANIZER)`
+- [x] Query params: sama dengan sales report per periode
+- [x] Response: file CSV download
   - Content-Type: `text/csv`
   - Content-Disposition: `attachment; filename="sales-report-{date}.csv"`
-- [ ] Kolom CSV:
+- [x] Kolom CSV:
   - Date, Event Name, Ticket Type, Qty Sold, Price, Revenue, Order Count
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Dashboard summary tersedia untuk Admin dan Organizer
-- [ ] Sales report per event menampilkan breakdown per ticket type
-- [ ] Sales report per periode bisa difilter dan digroup
-- [ ] Export CSV berfungsi dan menghasilkan file yang valid
-- [ ] Organizer hanya melihat data event miliknya
-- [ ] Caching diterapkan pada query yang berat
-- [ ] Semua endpoint terdokumentasi di Swagger
+- [x] Dashboard summary tersedia untuk Admin dan Organizer
+- [x] Sales report per event menampilkan breakdown per ticket type
+- [x] Sales report per periode bisa difilter dan digroup
+- [x] Export CSV berfungsi dan menghasilkan file yang valid
+- [x] Organizer hanya melihat data event miliknya
+- [x] Caching diterapkan pada query yang berat
+- [x] Semua endpoint terdokumentasi di Swagger
