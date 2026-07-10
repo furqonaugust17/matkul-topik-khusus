@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RegisterCommand } from './register.command';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { EmailService } from '../../email/email.service';
+import { RabbitMQProducerService } from '../../rabbitmq/rabbitmq-producer.service';
 import { ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
@@ -11,7 +11,7 @@ import { Role } from '@prisma/client';
 export class RegisterCommandHandler implements ICommandHandler<RegisterCommand> {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly emailService: EmailService,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
   ) {}
 
   async execute(command: RegisterCommand): Promise<void> {
@@ -45,7 +45,15 @@ export class RegisterCommandHandler implements ICommandHandler<RegisterCommand> 
       },
     });
 
-    // 5. Kirim email verifikasi
-    await this.emailService.sendVerificationEmail(newUser.email, emailVerificationToken);
+    // 5. Kirim email verifikasi via RabbitMQ
+    await this.rabbitmqProducer.publishSendEmail({
+      type: 'EMAIL_VERIFICATION',
+      to: newUser.email,
+      userId: newUser.id,
+      data: {
+        name: newUser.name,
+        verificationUrl: `${process.env.FRONTEND_URL}/verify-email?token=${emailVerificationToken}`,
+      },
+    });
   }
 }

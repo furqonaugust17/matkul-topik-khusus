@@ -1,14 +1,14 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { ForgotPasswordCommand } from './forgot-password.command';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { EmailService } from '../../email/email.service';
+import { RabbitMQProducerService } from '../../rabbitmq/rabbitmq-producer.service';
 import { v4 as uuidv4 } from 'uuid';
 
 @CommandHandler(ForgotPasswordCommand)
 export class ForgotPasswordCommandHandler implements ICommandHandler<ForgotPasswordCommand> {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly emailService: EmailService,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
   ) {}
 
   async execute(command: ForgotPasswordCommand): Promise<void> {
@@ -40,7 +40,15 @@ export class ForgotPasswordCommandHandler implements ICommandHandler<ForgotPassw
       },
     });
 
-    // 6. Kirim email reset password
-    await this.emailService.sendResetPasswordEmail(user.email, resetPasswordToken);
+    // 6. Kirim email reset password via RabbitMQ
+    await this.rabbitmqProducer.publishSendEmail({
+      type: 'RESET_PASSWORD',
+      to: user.email,
+      userId: user.id,
+      data: {
+        name: user.name,
+        resetUrl: `${process.env.FRONTEND_URL}/reset-password?token=${resetPasswordToken}`,
+      },
+    });
   }
 }

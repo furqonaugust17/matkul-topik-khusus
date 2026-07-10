@@ -10,7 +10,7 @@
 
 #### 5.1 Email Template System
 
-- [ ] Buat template email menggunakan HTML:
+- [x] Buat template email menggunakan HTML:
   - **Order Confirmation**:
     - Subject: "Konfirmasi Pesanan #{orderId}"
     - Body: detail order, item tiket, total harga, instruksi pembayaran
@@ -23,12 +23,12 @@
   - **Reset Password** (sudah dibuat di Phase 2, refine):
     - Subject: "Reset Password EventHub"
     - Body: link reset password, info expiry
-- [ ] Simpan template di folder `src/modules/email/templates/`
-- [ ] Gunakan template engine sederhana (string interpolation atau handlebars)
+- [x] Simpan template di folder `src/modules/email/templates/`
+- [x] Gunakan template engine sederhana (string interpolation atau handlebars)
 
 #### 5.2 RabbitMQ Consumer — Send Email
 
-- [ ] Buat `SendEmailConsumer`:
+- [x] Buat `SendEmailConsumer`:
   1. Listen queue `email.send`
   2. Payload:
      ```json
@@ -46,34 +46,34 @@
      - status: SENT (jika berhasil) atau FAILED (jika gagal)
      - sentAt: now
   8. Jika gagal kirim → retry (via base consumer retry logic)
-- [ ] Register consumer di module
+- [x] Register consumer di module
 
 #### 5.3 Notification Record
 
-- [ ] Buat `NotificationModule`
-- [ ] Simpan setiap email yang dikirim ke tabel Notification:
+- [x] Buat `NotificationModule`
+- [x] Simpan setiap email yang dikirim ke tabel Notification:
   - `type`, `userId`, `subject`, `content` (ringkasan), `status`, `sentAt`
-- [ ] Buat endpoint `GET /api/v1/notifications/my-notifications`:
+- [x] Buat endpoint `GET /api/v1/notifications/my-notifications`:
   - Guard: `@Auth(CUSTOMER, ORGANIZER)`
   - Response: paginated list of notifications
-- [ ] Dokumentasi Swagger
+- [x] Dokumentasi Swagger
 
 #### 5.4 Refactor Email Calls dari Phase 2
 
-- [ ] Refactor pengiriman email di Auth module agar menggunakan RabbitMQ:
+- [x] Refactor pengiriman email di Auth module agar menggunakan RabbitMQ:
   - Register → publish `email.send` dengan type `EMAIL_VERIFICATION`
   - Forgot Password → publish `email.send` dengan type `RESET_PASSWORD`
   - (Jadi email dikirim secara async, bukan sinkron di handler)
-- [ ] Pastikan fallback jika RabbitMQ down (opsional: kirim langsung)
+- [x] Pastikan fallback jika RabbitMQ down (opsional: kirim langsung)
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Email order confirmation terkirim setelah checkout
-- [ ] Email tiket + QR terkirim setelah payment sukses
-- [ ] Email verification terkirim saat registrasi (async via RabbitMQ)
-- [ ] Email reset password terkirim saat forgot password (async)
-- [ ] Consumer idempotent — tidak kirim email dobel
-- [ ] Notification record tersimpan di database
-- [ ] Template email rapi dan informatif
+- [x] Email order confirmation terkirim setelah checkout
+- [x] Email tiket + QR terkirim setelah payment sukses
+- [x] Email verification terkirim saat registrasi (async via RabbitMQ)
+- [x] Email reset password terkirim saat forgot password (async)
+- [x] Consumer idempotent — tidak kirim email dobel
+- [x] Notification record tersimpan di database
+- [x] Template email rapi dan informatif

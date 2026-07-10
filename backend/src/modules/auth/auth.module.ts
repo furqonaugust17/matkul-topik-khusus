@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { EmailModule } from '../email/email.module';
+import { RabbitmqModule } from '../rabbitmq/rabbitmq.module';
 import { RegisterCommandHandler } from './commands/register.handler';
 import { VerifyEmailCommandHandler } from './commands/verify-email.handler';
 import { ResendVerificationCommandHandler } from './commands/resend-verification.handler';
@@ -46,6 +47,7 @@ const Strategies = [JwtStrategy, JwtRefreshStrategy];
       }),
     }),
     EmailModule,
+    RabbitmqModule,
   ],
   controllers: [AuthController],
   providers: [...CommandHandlers, ...Strategies, TokenService],

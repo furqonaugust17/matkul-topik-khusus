@@ -65,4 +65,19 @@ export class EmailService {
       this.logger.error(`Failed to send reset password email to ${email}`, error.stack);
     }
   }
+
+  async sendEmail(options: { to: string; subject: string; html: string }): Promise<void> {
+    try {
+      await this.transporter.sendMail({
+        from: this.configService.get<string>('SMTP_FROM', '"EventHub" <noreply@eventhub.local>'),
+        to: options.to,
+        subject: options.subject,
+        html: options.html,
+      });
+      this.logger.log(`Email sent to ${options.to}`);
+    } catch (error) {
+      this.logger.error(`Failed to send email to ${options.to}`, error.stack);
+      throw error;
+    }
+  }
 }

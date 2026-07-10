@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { ResendVerificationCommand } from './resend-verification.command';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { EmailService } from '../../email/email.service';
+import { RabbitMQProducerService } from '../../rabbitmq/rabbitmq-producer.service';
 import { BadRequestException } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from 'uuid';
 export class ResendVerificationCommandHandler implements ICommandHandler<ResendVerificationCommand> {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly emailService: EmailService,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
   ) {}
 
   async execute(command: ResendVerificationCommand): Promise<void> {
@@ -40,7 +40,15 @@ export class ResendVerificationCommandHandler implements ICommandHandler<ResendV
       data: { emailVerificationToken },
     });
 
-    // 5. Kirim email ulang
-    await this.emailService.sendVerificationEmail(user.email, emailVerificationToken);
+    // 5. Kirim email ulang via RabbitMQ
+    await this.rabbitmqProducer.publishSendEmail({
+      type: 'EMAIL_VERIFICATION',
+      to: user.email,
+      userId: user.id,
+      data: {
+        name: user.name,
+        verificationUrl: `${process.env.FRONTEND_URL}/verify-email?token=${emailVerificationToken}`,
+      },
+    });
   }
 }

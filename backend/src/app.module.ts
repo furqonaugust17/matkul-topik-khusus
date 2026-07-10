@@ -22,6 +22,7 @@ import { TicketsModule } from './modules/tickets/tickets.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { RabbitmqModule } from './modules/rabbitmq/rabbitmq.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { RabbitmqModule } from './modules/rabbitmq/rabbitmq.module';
     OrdersModule,
     PaymentsModule,
     RabbitmqModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [
