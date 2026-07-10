@@ -44,6 +44,13 @@ export class GetOrderHandler implements IQueryHandler<GetOrderQuery> {
       }
     }
 
-    return order;
+    const remainingSeconds = order.status === 'PENDING'
+      ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
+      : 0;
+
+    return {
+      ...order,
+      remainingSeconds,
+    };
   }
 }

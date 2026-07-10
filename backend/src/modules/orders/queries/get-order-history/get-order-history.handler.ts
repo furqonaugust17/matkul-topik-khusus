@@ -40,8 +40,15 @@ export class GetOrderHistoryHandler implements IQueryHandler<GetOrderHistoryQuer
       this.prisma.order.count({ where }),
     ]);
 
+    const mappedOrders = orders.map(order => ({
+      ...order,
+      remainingSeconds: order.status === 'PENDING'
+        ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
+        : 0,
+    }));
+
     return {
-      data: orders,
+      data: mappedOrders,
       meta: {
         total,
         page,

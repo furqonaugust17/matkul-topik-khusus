@@ -10,7 +10,7 @@
 
 #### 3.1 Pilih Strategi Implementasi
 
-- [ ] Pilih salah satu:
+- [x] Pilih salah satu:
   - **Opsi A: NestJS Cron Job** (rekomendasi untuk project ini)
     - Menggunakan `@nestjs/schedule`
     - Job berjalan setiap 1 menit
@@ -18,17 +18,17 @@
   - **Opsi B: RabbitMQ Delayed Message**
     - Publish message dengan TTL 15 menit saat order dibuat
     - Consumer memproses order saat message diterima
-- [ ] Dokumentasikan alasan pemilihan
+- [x] Dokumentasikan alasan pemilihan
 
 #### 3.2 Install & Setup NestJS Schedule (jika Opsi A)
 
-- [ ] Install `@nestjs/schedule`
-- [ ] Import `ScheduleModule.forRoot()` di `AppModule`
-- [ ] Buat `OrderExpiryService` (atau `OrderExpiryJob`)
+- [x] Install `@nestjs/schedule`
+- [x] Import `ScheduleModule.forRoot()` di `AppModule`
+- [x] Buat `OrderExpiryService` (atau `OrderExpiryJob`)
 
 #### 3.3 Implementasi Cron Job
 
-- [ ] Buat method dengan decorator `@Cron('*/1 * * * *')` (setiap 1 menit):
+- [x] Buat method dengan decorator `@Cron('*/1 * * * *')` (setiap 1 menit):
   ```typescript
   @Cron('*/1 * * * *')
   async handleExpiredOrders() {
@@ -42,40 +42,40 @@
     // 3. Log jumlah order yang di-expire
   }
   ```
-- [ ] Proses dalam batch (misal 100 order per iterasi) untuk menghindari lock database terlalu lama
-- [ ] Setiap order diproses dalam transaction terpisah (jika satu gagal, yang lain tetap berjalan)
+- [x] Proses dalam batch (misal 100 order per iterasi) untuk menghindari lock database terlalu lama
+- [x] Setiap order diproses dalam transaction terpisah (jika satu gagal, yang lain tetap berjalan)
 
 #### 3.4 Idempotency Guard
 
-- [ ] Pastikan job idempotent — jika job berjalan bersamaan (misal di multi-instance), tidak ada double processing:
+- [x] Pastikan job idempotent — jika job berjalan bersamaan (misal di multi-instance), tidak ada double processing:
   - Opsi: gunakan `UPDATE ... WHERE status = 'PENDING'` yang atomik
   - Atau gunakan Redis lock untuk mencegah job berjalan paralel
-- [ ] Tambahkan logging untuk tracking:
+- [x] Tambahkan logging untuk tracking:
   - "Found X expired orders"
   - "Expired order {orderId}, returned stock for ticket type {id}"
 
 #### 3.5 Tampilkan Countdown di API
 
-- [ ] Di response order detail, tambahkan field computed `remainingSeconds`:
+- [x] Di response order detail, tambahkan field computed `remainingSeconds`:
   ```typescript
   remainingSeconds = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000))
   ```
-- [ ] Atau return `expiresAt` dan biarkan frontend yang menghitung countdown
+- [x] Atau return `expiresAt` dan biarkan frontend yang menghitung countdown
 
 #### 3.6 Handle Edge Cases
 
-- [ ] Order yang sudah PAID tidak boleh di-expire (double check)
-- [ ] Order yang sudah CANCELLED tidak boleh di-expire ulang
-- [ ] Jika stock return gagal (TicketType sudah dihapus), log error tapi jangan block
-- [ ] Pastikan `expiresAt` selalu di-set saat checkout (tidak boleh null untuk order PENDING)
+- [x] Order yang sudah PAID tidak boleh di-expire (double check)
+- [x] Order yang sudah CANCELLED tidak boleh di-expire ulang
+- [x] Jika stock return gagal (TicketType sudah dihapus), log error tapi jangan block
+- [x] Pastikan `expiresAt` selalu di-set saat checkout (tidak boleh null untuk order PENDING)
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Cron job berjalan setiap menit dan mengexpire order yang melewati batas waktu
-- [ ] Stock dikembalikan secara atomik saat order expired
-- [ ] Job idempotent — aman dijalankan berulang kali
-- [ ] Logging mencatat setiap order yang di-expire
-- [ ] Order PAID/CANCELLED tidak terpengaruh oleh expiry job
-- [ ] Endpoint order detail menampilkan waktu sisa pembayaran
+- [x] Cron job berjalan setiap menit dan mengexpire order yang melewati batas waktu
+- [x] Stock dikembalikan secara atomik saat order expired
+- [x] Job idempotent — aman dijalankan berulang kali
+- [x] Logging mencatat setiap order yang di-expire
+- [x] Order PAID/CANCELLED tidak terpengaruh oleh expiry job
+- [x] Endpoint order detail menampilkan waktu sisa pembayaran

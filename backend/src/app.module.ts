@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { PrismaModule } from './prisma/prisma.module';
 import { LoggerModule } from 'nestjs-pino';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -51,6 +52,7 @@ import { OrdersModule } from './modules/orders/orders.module';
         ),
       }),
     }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     EmailModule,
     AuthModule,

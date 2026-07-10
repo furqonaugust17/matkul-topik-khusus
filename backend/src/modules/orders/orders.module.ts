@@ -9,6 +9,7 @@ import { GetOrderHandler } from './queries/get-order/get-order.handler';
 import { GetOrderHistoryHandler } from './queries/get-order-history/get-order-history.handler';
 import { GetEventOrdersHandler } from './queries/get-event-orders/get-event-orders.handler';
 import { ListOrdersHandler } from './queries/list-orders/list-orders.handler';
+import { OrderExpiryCron } from './orders.cron';
 
 const CommandHandlers = [
   CreateOrderHandler,
@@ -27,6 +28,7 @@ const QueryHandlers = [
   controllers: [OrdersController],
   providers: [
     OrdersService,
+    OrderExpiryCron,
     ...CommandHandlers,
     ...QueryHandlers,
   ],
