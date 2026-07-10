@@ -5,7 +5,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getMyNotifications(userId: string, page: number = 1, limit: number = 10) {
+  async getMyNotifications(
+    userId: string,
+    page: number = 1,
+    limit: number = 10,
+  ) {
     const skip = (page - 1) * limit;
 
     const [data, total] = await Promise.all([

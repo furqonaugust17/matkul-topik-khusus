@@ -1,4 +1,12 @@
-import { IsOptional, IsString, IsInt, Min, IsUUID, IsDateString, IsIn } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsInt,
+  Min,
+  IsUUID,
+  IsDateString,
+  IsIn,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -37,7 +45,10 @@ export class SearchEventsDto {
   @IsDateString()
   startDateTo?: string;
 
-  @ApiPropertyOptional({ description: 'Sort by field', enum: ['startDate', 'createdAt', 'title'] })
+  @ApiPropertyOptional({
+    description: 'Sort by field',
+    enum: ['startDate', 'createdAt', 'title'],
+  })
   @IsOptional()
   @IsIn(['startDate', 'createdAt', 'title'])
   sortBy?: 'startDate' | 'createdAt' | 'title' = 'createdAt';

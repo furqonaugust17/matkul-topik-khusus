@@ -12,11 +12,11 @@ export class LogoutCommandHandler implements ICommandHandler<LogoutCommand> {
 
   async execute(command: LogoutCommand): Promise<void> {
     const { dto, userId } = command;
-    
+
     try {
       // Dekode token untuk mendapatkan JTI tanpa perlu me-verify signature
       // (karena jika expired tidak apa-apa, tujuannya hanya untuk dihapus dari Redis)
-      const decoded = this.tokenService['jwtService'].decode(dto.refreshToken) as any;
+      const decoded = this.tokenService['jwtService'].decode(dto.refreshToken);
       if (decoded && decoded.jti) {
         await this.redisService.invalidateRefreshToken(userId, decoded.jti);
       }

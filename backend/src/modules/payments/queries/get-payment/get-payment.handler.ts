@@ -17,10 +17,10 @@ export class GetPaymentHandler implements IQueryHandler<GetPaymentQuery> {
         order: {
           include: {
             orderItems: {
-              include: { ticketType: { include: { event: true } } }
-            }
-          }
-        }
+              include: { ticketType: { include: { event: true } } },
+            },
+          },
+        },
       },
     });
 
@@ -33,9 +33,12 @@ export class GetPaymentHandler implements IQueryHandler<GetPaymentQuery> {
         throw new ForbiddenException('Akses ditolak');
       }
     } else if (userRole === Role.ORGANIZER) {
-      const eventOrganizerId = payment.order.orderItems[0]?.ticketType?.event?.organizerId;
+      const eventOrganizerId =
+        payment.order.orderItems[0]?.ticketType?.event?.organizerId;
       if (eventOrganizerId !== userId) {
-        throw new ForbiddenException('Akses ditolak. Pesanan ini bukan untuk event Anda.');
+        throw new ForbiddenException(
+          'Akses ditolak. Pesanan ini bukan untuk event Anda.',
+        );
       }
     }
 

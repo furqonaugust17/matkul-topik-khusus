@@ -22,7 +22,9 @@ export class GetEventOrdersHandler implements IQueryHandler<GetEventOrdersQuery>
     }
 
     if (userRole === Role.ORGANIZER && event.organizerId !== userId) {
-      throw new ForbiddenException('Akses ditolak. Anda bukan pembuat event ini.');
+      throw new ForbiddenException(
+        'Akses ditolak. Anda bukan pembuat event ini.',
+      );
     }
 
     const where: Prisma.OrderWhereInput = {
@@ -50,7 +52,7 @@ export class GetEventOrdersHandler implements IQueryHandler<GetEventOrdersQuery>
             select: { name: true, email: true },
           },
           orderItems: {
-            include: { ticketType: true }
+            include: { ticketType: true },
           },
           payment: true,
         },
@@ -58,11 +60,15 @@ export class GetEventOrdersHandler implements IQueryHandler<GetEventOrdersQuery>
       this.prisma.order.count({ where }),
     ]);
 
-    const mappedOrders = orders.map(order => ({
+    const mappedOrders = orders.map((order) => ({
       ...order,
-      remainingSeconds: order.status === 'PENDING'
-        ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
-        : 0,
+      remainingSeconds:
+        order.status === 'PENDING'
+          ? Math.max(
+              0,
+              Math.floor((order.expiresAt.getTime() - Date.now()) / 1000),
+            )
+          : 0,
     }));
 
     return {

@@ -23,35 +23,42 @@ export class GetCheckInStatsHandler implements IQueryHandler<GetCheckInStatsQuer
     }
 
     if (userRole === Role.ORGANIZER && event.organizerId !== userId) {
-      throw new ForbiddenException('Anda tidak memiliki akses untuk melihat statistik event ini');
+      throw new ForbiddenException(
+        'Anda tidak memiliki akses untuk melihat statistik event ini',
+      );
     }
 
-    const ticketTypeIds = event.ticketTypes.map(tt => tt.id);
+    const ticketTypeIds = event.ticketTypes.map((tt) => tt.id);
 
-    const [totalTickets, checkedInTickets, ticketsByStatus] = await Promise.all([
-      this.prisma.ticket.count({
-        where: { orderItem: { ticketTypeId: { in: ticketTypeIds } } },
-      }),
-      this.prisma.ticket.count({
-        where: { 
-          orderItem: { ticketTypeId: { in: ticketTypeIds } },
-          status: TicketStatus.USED,
-        },
-      }),
-      this.prisma.ticket.groupBy({
-        by: ['status'],
-        where: { orderItem: { ticketTypeId: { in: ticketTypeIds } } },
-        _count: { id: true },
-      }),
-    ]);
+    const [totalTickets, checkedInTickets, ticketsByStatus] = await Promise.all(
+      [
+        this.prisma.ticket.count({
+          where: { orderItem: { ticketTypeId: { in: ticketTypeIds } } },
+        }),
+        this.prisma.ticket.count({
+          where: {
+            orderItem: { ticketTypeId: { in: ticketTypeIds } },
+            status: TicketStatus.USED,
+          },
+        }),
+        this.prisma.ticket.groupBy({
+          by: ['status'],
+          where: { orderItem: { ticketTypeId: { in: ticketTypeIds } } },
+          _count: { id: true },
+        }),
+      ],
+    );
 
     // Also get stats grouped by ticketType
     const ticketsByType = await this.prisma.ticket.findMany({
       where: { orderItem: { ticketTypeId: { in: ticketTypeIds } } },
-      include: { orderItem: { include: { ticketType: true } } }
+      include: { orderItem: { include: { ticketType: true } } },
     });
 
-    const byTicketTypeMap = new Map<string, { total: number, checkedIn: number }>();
+    const byTicketTypeMap = new Map<
+      string,
+      { total: number; checkedIn: number }
+    >();
     for (const tt of event.ticketTypes) {
       byTicketTypeMap.set(tt.name, { total: 0, checkedIn: 0 });
     }
@@ -65,10 +72,12 @@ export class GetCheckInStatsHandler implements IQueryHandler<GetCheckInStatsQuer
       }
     }
 
-    const byTicketType = Array.from(byTicketTypeMap.entries()).map(([name, stats]) => ({
-      name,
-      ...stats
-    }));
+    const byTicketType = Array.from(byTicketTypeMap.entries()).map(
+      ([name, stats]) => ({
+        name,
+        ...stats,
+      }),
+    );
 
     return {
       eventId: event.id,
@@ -76,7 +85,8 @@ export class GetCheckInStatsHandler implements IQueryHandler<GetCheckInStatsQuer
       totalTickets,
       checkedIn: checkedInTickets,
       remaining: totalTickets - checkedInTickets,
-      checkedInPercentage: totalTickets > 0 ? (checkedInTickets / totalTickets) * 100 : 0,
+      checkedInPercentage:
+        totalTickets > 0 ? (checkedInTickets / totalTickets) * 100 : 0,
       byTicketType,
     };
   }

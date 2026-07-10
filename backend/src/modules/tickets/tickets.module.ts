@@ -29,9 +29,7 @@ const QueryHandlers = [
   GetCheckInStatsHandler,
 ];
 
-const EventHandlers = [
-  TicketCheckedInHandler,
-];
+const EventHandlers = [TicketCheckedInHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],

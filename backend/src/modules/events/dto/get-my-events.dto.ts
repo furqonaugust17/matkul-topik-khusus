@@ -18,7 +18,10 @@ export class GetMyEventsDto {
   @Min(1)
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'Filter by event status', enum: EventStatus })
+  @ApiPropertyOptional({
+    description: 'Filter by event status',
+    enum: EventStatus,
+  })
   @IsOptional()
   @IsEnum(EventStatus)
   status?: EventStatus;

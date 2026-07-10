@@ -1,7 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CancelOrderCommand } from './cancel-order.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { OrderStatus, PaymentStatus, Role } from '@prisma/client';
 
 @CommandHandler(CancelOrderCommand)
@@ -23,11 +27,15 @@ export class CancelOrderHandler implements ICommandHandler<CancelOrderCommand> {
     }
 
     if (userRole === Role.CUSTOMER && order.userId !== userId) {
-      throw new ForbiddenException('Anda tidak memiliki akses untuk membatalkan pesanan ini');
+      throw new ForbiddenException(
+        'Anda tidak memiliki akses untuk membatalkan pesanan ini',
+      );
     }
 
     if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException('Hanya pesanan dengan status PENDING yang dapat dibatalkan');
+      throw new BadRequestException(
+        'Hanya pesanan dengan status PENDING yang dapat dibatalkan',
+      );
     }
 
     // Process cancellation within a transaction

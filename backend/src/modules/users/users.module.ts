@@ -15,18 +15,11 @@ const CommandHandlers = [
   DeleteUserHandler,
 ];
 
-const QueryHandlers = [
-  GetProfileHandler,
-  GetUserHandler,
-  ListUsersHandler,
-];
+const QueryHandlers = [GetProfileHandler, GetUserHandler, ListUsersHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],
   controllers: [UsersController],
-  providers: [
-    ...CommandHandlers,
-    ...QueryHandlers,
-  ],
+  providers: [...CommandHandlers, ...QueryHandlers],
 })
 export class UsersModule {}

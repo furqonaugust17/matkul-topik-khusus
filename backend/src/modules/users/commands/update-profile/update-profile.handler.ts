@@ -18,12 +18,12 @@ export class UpdateProfileHandler implements ICommandHandler<UpdateProfileComman
 
   async execute(command: UpdateProfileCommand) {
     const { userId, dto } = command;
-    
+
     const user = await this.prisma.user.update({
       where: { id: userId, isDeleted: false },
       data: dto,
     });
-    
+
     return this.excludePassword(user);
   }
 }

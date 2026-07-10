@@ -10,7 +10,11 @@ export class TicketCheckedInHandler implements IEventHandler<TicketCheckedInEven
   constructor(private readonly rabbitmqProducer: RabbitMQProducerService) {}
 
   async handle(event: TicketCheckedInEvent) {
-    this.logger.debug(`TicketCheckedInEvent received for ticket ${event.ticketId}. Ready for RabbitMQ integration.`);
-    await this.rabbitmqProducer.publishTicketCheckedIn({ ticketId: event.ticketId });
+    this.logger.debug(
+      `TicketCheckedInEvent received for ticket ${event.ticketId}. Ready for RabbitMQ integration.`,
+    );
+    await this.rabbitmqProducer.publishTicketCheckedIn({
+      ticketId: event.ticketId,
+    });
   }
 }

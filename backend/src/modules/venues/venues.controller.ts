@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { VenuesService } from './venues.service';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { UpdateVenueDto } from './dto/update-venue.dto';
@@ -52,7 +62,10 @@ export class VenuesController {
   @ApiOperation({ summary: 'Delete venue' })
   @ApiResponse({ status: 200, description: 'Venue successfully deleted' })
   @ApiResponse({ status: 404, description: 'Venue not found' })
-  @ApiResponse({ status: 409, description: 'Venue is still being used by events' })
+  @ApiResponse({
+    status: 409,
+    description: 'Venue is still being used by events',
+  })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.venuesService.deleteVenue(id);
   }

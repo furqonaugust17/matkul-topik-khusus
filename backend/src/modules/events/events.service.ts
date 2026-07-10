@@ -26,19 +26,27 @@ export class EventsService {
   }
 
   updateEvent(id: string, dto: UpdateEventDto, userId: string, userRole: Role) {
-    return this.commandBus.execute(new UpdateEventCommand(id, dto, userId, userRole));
+    return this.commandBus.execute(
+      new UpdateEventCommand(id, dto, userId, userRole),
+    );
   }
 
   publishEvent(id: string, userId: string, userRole: Role) {
-    return this.commandBus.execute(new PublishEventCommand(id, userId, userRole));
+    return this.commandBus.execute(
+      new PublishEventCommand(id, userId, userRole),
+    );
   }
 
   cancelEvent(id: string, userId: string, userRole: Role) {
-    return this.commandBus.execute(new CancelEventCommand(id, userId, userRole));
+    return this.commandBus.execute(
+      new CancelEventCommand(id, userId, userRole),
+    );
   }
 
   deleteEvent(id: string, userId: string, userRole: Role) {
-    return this.commandBus.execute(new DeleteEventCommand(id, userId, userRole));
+    return this.commandBus.execute(
+      new DeleteEventCommand(id, userId, userRole),
+    );
   }
 
   searchEvents(dto: SearchEventsDto) {

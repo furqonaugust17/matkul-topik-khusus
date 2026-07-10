@@ -10,8 +10,13 @@ export class OrderExpiredHandler implements IEventHandler<OrderExpiredEvent> {
   constructor(private readonly rabbitmqProducer: RabbitMQProducerService) {}
 
   async handle(event: OrderExpiredEvent) {
-    this.logger.debug(`OrderExpiredEvent received for order ${event.orderId}. Ready for RabbitMQ integration.`);
+    this.logger.debug(
+      `OrderExpiredEvent received for order ${event.orderId}. Ready for RabbitMQ integration.`,
+    );
     await this.rabbitmqProducer.publishOrderExpired({ orderId: event.orderId });
-    await this.rabbitmqProducer.publishUpdateDashboard({ event: 'order.expired', orderId: event.orderId });
+    await this.rabbitmqProducer.publishUpdateDashboard({
+      event: 'order.expired',
+      orderId: event.orderId,
+    });
   }
 }

@@ -4,7 +4,6 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException } from '@nestjs/common';
 import { RedisService } from '../../../redis/redis.service';
 
-
 @QueryHandler(GetEventQuery)
 export class GetEventHandler implements IQueryHandler<GetEventQuery> {
   constructor(
@@ -42,4 +41,3 @@ export class GetEventHandler implements IQueryHandler<GetEventQuery> {
     return event;
   }
 }
-

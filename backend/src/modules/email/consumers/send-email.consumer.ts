@@ -85,13 +85,15 @@ export class SendEmailConsumer extends BaseConsumer {
           content: html,
           status: NotificationStatus.SENT,
           sentAt: new Date(),
-        }
+        },
       });
 
       this.logger.log(`Successfully sent ${type} email to ${to}`);
     } catch (error) {
-      this.logger.error(`Failed to send ${type} email to ${to}: ${(error as Error).message}`);
-      
+      this.logger.error(
+        `Failed to send ${type} email to ${to}: ${(error as Error).message}`,
+      );
+
       await this.prisma.notification.create({
         data: {
           userId,
@@ -99,7 +101,7 @@ export class SendEmailConsumer extends BaseConsumer {
           subject,
           content: html,
           status: NotificationStatus.FAILED,
-        }
+        },
       });
 
       throw error; // Let BaseConsumer handle retry

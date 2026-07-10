@@ -36,21 +36,28 @@ export class UpdateTicketTypeHandler implements ICommandHandler<UpdateTicketType
       price: dto.price,
     };
 
-    if (dto.stockTotal !== undefined && dto.stockTotal !== ticketType.stockTotal) {
+    if (
+      dto.stockTotal !== undefined &&
+      dto.stockTotal !== ticketType.stockTotal
+    ) {
       const soldQuantity = ticketType.stockTotal - ticketType.stockAvailable;
 
       if (event.status === EventStatus.PUBLISHED) {
         if (dto.stockTotal < soldQuantity) {
-          throw new BadRequestException(`Tidak dapat mengurangi total stok di bawah jumlah yang sudah terjual (${soldQuantity})`);
+          throw new BadRequestException(
+            `Tidak dapat mengurangi total stok di bawah jumlah yang sudah terjual (${soldQuantity})`,
+          );
         }
       }
 
       const diff = dto.stockTotal - ticketType.stockTotal;
       updates.stockTotal = dto.stockTotal;
       updates.stockAvailable = ticketType.stockAvailable + diff;
-      
+
       if (updates.stockAvailable < 0) {
-        throw new BadRequestException('Total stok tidak valid karena menyebabkan stok tersedia menjadi negatif');
+        throw new BadRequestException(
+          'Total stok tidak valid karena menyebabkan stok tersedia menjadi negatif',
+        );
       }
     }
 

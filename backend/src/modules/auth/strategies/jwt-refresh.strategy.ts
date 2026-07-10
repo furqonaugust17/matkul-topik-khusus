@@ -6,12 +6,18 @@ import { Request } from 'express';
 import { JwtPayload } from '../services/token.service';
 
 @Injectable()
-export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
+export class JwtRefreshStrategy extends PassportStrategy(
+  Strategy,
+  'jwt-refresh',
+) {
   constructor(configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromBodyField('refreshToken'),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_REFRESH_SECRET', 'refresh_secret_123'),
+      secretOrKey: configService.get<string>(
+        'JWT_REFRESH_SECRET',
+        'refresh_secret_123',
+      ),
       passReqToCallback: true,
     });
   }

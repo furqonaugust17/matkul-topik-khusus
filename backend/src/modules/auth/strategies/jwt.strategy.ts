@@ -10,7 +10,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_ACCESS_SECRET', 'access_secret_123'),
+      secretOrKey: configService.get<string>(
+        'JWT_ACCESS_SECRET',
+        'access_secret_123',
+      ),
     });
   }
 
@@ -18,7 +21,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (payload.type !== 'access') {
       throw new UnauthorizedException('Invalid token type');
     }
-    
+
     return { id: payload.sub, email: payload.email, role: payload.role };
   }
 }

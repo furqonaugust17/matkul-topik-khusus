@@ -1,4 +1,11 @@
-import { IsNotEmpty, MaxLength, IsUUID, IsDateString, IsOptional, IsUrl } from 'class-validator';
+import {
+  IsNotEmpty,
+  MaxLength,
+  IsUUID,
+  IsDateString,
+  IsOptional,
+  IsUrl,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateEventDto {

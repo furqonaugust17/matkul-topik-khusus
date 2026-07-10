@@ -9,19 +9,11 @@ import { GetPaymentHandler } from './queries/get-payment/get-payment.handler';
 import { PaymentCompletedHandler } from './events/payment-completed.handler';
 import { OrderCancelledHandler } from './events/order-cancelled.handler';
 
-const EventHandlers = [
-  PaymentCompletedHandler,
-  OrderCancelledHandler,
-];
+const EventHandlers = [PaymentCompletedHandler, OrderCancelledHandler];
 
-const CommandHandlers = [
-  SimulatePaymentHandler,
-  SimulateWebhookHandler,
-];
+const CommandHandlers = [SimulatePaymentHandler, SimulateWebhookHandler];
 
-const QueryHandlers = [
-  GetPaymentHandler,
-];
+const QueryHandlers = [GetPaymentHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],

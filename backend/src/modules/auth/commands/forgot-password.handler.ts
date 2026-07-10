@@ -21,7 +21,7 @@ export class ForgotPasswordCommandHandler implements ICommandHandler<ForgotPassw
 
     // 2. Jika tidak ditemukan -> tetap return sukses
     if (!user) {
-      return; 
+      return;
     }
 
     // 3. Generate resetPasswordToken (random string)

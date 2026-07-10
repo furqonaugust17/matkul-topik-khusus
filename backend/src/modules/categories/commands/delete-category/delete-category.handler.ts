@@ -24,7 +24,9 @@ export class DeleteCategoryHandler implements ICommandHandler<DeleteCategoryComm
     }
 
     if (existingCategory._count.events > 0) {
-      throw new ConflictException('Kategori tidak dapat dihapus karena masih digunakan oleh event');
+      throw new ConflictException(
+        'Kategori tidak dapat dihapus karena masih digunakan oleh event',
+      );
     }
 
     await this.prisma.category.delete({

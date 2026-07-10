@@ -1,4 +1,14 @@
-import { IsUUID, IsInt, Min, Max, IsArray, ValidateNested, ArrayMinSize, ArrayMaxSize, IsNotEmpty } from 'class-validator';
+import {
+  IsUUID,
+  IsInt,
+  Min,
+  Max,
+  IsArray,
+  ValidateNested,
+  ArrayMinSize,
+  ArrayMaxSize,
+  IsNotEmpty,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -8,7 +18,11 @@ export class OrderItemDto {
   @IsNotEmpty()
   ticketTypeId: string;
 
-  @ApiProperty({ description: 'Quantity of this ticket type to purchase', minimum: 1, maximum: 10 })
+  @ApiProperty({
+    description: 'Quantity of this ticket type to purchase',
+    minimum: 1,
+    maximum: 10,
+  })
   @IsInt()
   @Min(1)
   @Max(10)

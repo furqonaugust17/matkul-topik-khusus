@@ -21,9 +21,9 @@ export class SimulateWebhookHandler implements ICommandHandler<SimulateWebhookCo
       where: { orderId },
       include: {
         order: {
-          include: { orderItems: true }
-        }
-      }
+          include: { orderItems: true },
+        },
+      },
     });
 
     if (!payment) {
@@ -46,7 +46,9 @@ export class SimulateWebhookHandler implements ICommandHandler<SimulateWebhookCo
     }
 
     if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(`Tidak dapat memproses webhook untuk pesanan dengan status ${order.status}`);
+      throw new BadRequestException(
+        `Tidak dapat memproses webhook untuk pesanan dengan status ${order.status}`,
+      );
     }
 
     const updatedPayment = await this.prisma.$transaction(async (tx) => {
@@ -96,9 +98,13 @@ export class SimulateWebhookHandler implements ICommandHandler<SimulateWebhookCo
     });
 
     if (status === PaymentSimulationStatus.SUCCESS) {
-      this.eventBus.publish(new PaymentCompletedEvent(orderId, payment.id, order.userId));
+      this.eventBus.publish(
+        new PaymentCompletedEvent(orderId, payment.id, order.userId),
+      );
     } else {
-      this.eventBus.publish(new OrderCancelledEvent(orderId, 'Payment Webhook Failed Simulation'));
+      this.eventBus.publish(
+        new OrderCancelledEvent(orderId, 'Payment Webhook Failed Simulation'),
+      );
     }
 
     return {

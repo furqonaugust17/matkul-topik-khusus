@@ -1,11 +1,22 @@
-import { Controller, Get, Param, Query, ParseUUIDPipe, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  ParseUUIDPipe,
+  Res,
+} from '@nestjs/common';
 import { TicketsService } from './tickets.service';
 import { Auth } from '../../common/decorators/auth.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
-
 
 @ApiTags('Tickets')
 @Controller('api/v1/tickets')
@@ -14,8 +25,13 @@ export class MyTicketsController {
 
   @Get('my-tickets')
   @Auth(Role.CUSTOMER)
-  @ApiOperation({ summary: 'Get all tickets belonging to the current customer' })
-  @ApiResponse({ status: 200, description: 'Returns paginated list of tickets' })
+  @ApiOperation({
+    summary: 'Get all tickets belonging to the current customer',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns paginated list of tickets',
+  })
   async getMyTickets(
     @CurrentUser('id') userId: string,
     @Query('page') page?: string,

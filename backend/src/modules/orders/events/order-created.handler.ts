@@ -10,7 +10,9 @@ export class OrderCreatedHandler implements IEventHandler<OrderCreatedEvent> {
   constructor(private readonly rabbitmqProducer: RabbitMQProducerService) {}
 
   async handle(event: OrderCreatedEvent) {
-    this.logger.debug(`OrderCreatedEvent received for order ${event.orderId}. Ready for RabbitMQ integration.`);
+    this.logger.debug(
+      `OrderCreatedEvent received for order ${event.orderId}. Ready for RabbitMQ integration.`,
+    );
     await this.rabbitmqProducer.publishOrderCreated({ orderId: event.orderId });
   }
 }

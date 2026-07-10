@@ -15,17 +15,17 @@ export class GetOrderHandler implements IQueryHandler<GetOrderQuery> {
       where: { id: orderId },
       include: {
         orderItems: {
-          include: { 
+          include: {
             ticketType: {
-              include: { event: true }
+              include: { event: true },
             },
             tickets: true,
-          }
+          },
         },
         payment: true,
         user: {
-          select: { id: true, name: true, email: true }
-        }
+          select: { id: true, name: true, email: true },
+        },
       },
     });
 
@@ -38,15 +38,22 @@ export class GetOrderHandler implements IQueryHandler<GetOrderQuery> {
         throw new ForbiddenException('Akses ditolak');
       }
     } else if (userRole === Role.ORGANIZER) {
-      const eventOrganizerId = order.orderItems[0]?.ticketType?.event?.organizerId;
+      const eventOrganizerId =
+        order.orderItems[0]?.ticketType?.event?.organizerId;
       if (eventOrganizerId !== userId) {
-        throw new ForbiddenException('Akses ditolak. Pesanan ini bukan untuk event Anda.');
+        throw new ForbiddenException(
+          'Akses ditolak. Pesanan ini bukan untuk event Anda.',
+        );
       }
     }
 
-    const remainingSeconds = order.status === 'PENDING'
-      ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
-      : 0;
+    const remainingSeconds =
+      order.status === 'PENDING'
+        ? Math.max(
+            0,
+            Math.floor((order.expiresAt.getTime() - Date.now()) / 1000),
+          )
+        : 0;
 
     return {
       ...order,

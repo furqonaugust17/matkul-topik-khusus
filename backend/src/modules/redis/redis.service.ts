@@ -3,7 +3,6 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import type { Redis } from 'ioredis';
 
-
 @Injectable()
 export class RedisService {
   constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}
@@ -15,7 +14,12 @@ export class RedisService {
    * @param tokenHash The bcrypt hash of the refresh token
    * @param ttl Time to live in milliseconds (e.g., 7 days)
    */
-  async storeRefreshToken(userId: string, tokenId: string, tokenHash: string, ttl: number): Promise<void> {
+  async storeRefreshToken(
+    userId: string,
+    tokenId: string,
+    tokenHash: string,
+    ttl: number,
+  ): Promise<void> {
     const key = `refresh_token:${userId}:${tokenId}`;
     // cache-manager v5+ uses milliseconds for ttl
     await this.cacheManager.set(key, tokenHash, ttl);
@@ -27,7 +31,10 @@ export class RedisService {
    * @param tokenId The unique token ID (jti)
    * @param tokenHash The bcrypt hash to validate against (optional if we only want to check existence)
    */
-  async validateRefreshToken(userId: string, tokenId: string): Promise<string | null> {
+  async validateRefreshToken(
+    userId: string,
+    tokenId: string,
+  ): Promise<string | null> {
     const key = `refresh_token:${userId}:${tokenId}`;
     const storedHash = await this.cacheManager.get<string>(key);
     return storedHash || null;
@@ -48,10 +55,12 @@ export class RedisService {
    * @param userId The user ID
    */
   async invalidateAllRefreshTokens(userId: string): Promise<void> {
-    // Note: cache-manager v6 uses Keyv, which doesn't directly support pattern deletion 
+    // Note: cache-manager v6 uses Keyv, which doesn't directly support pattern deletion
     // without the native client. For MVP, we will rely on TTL.
     // In production, we'd access the native Redis client to perform a keys/scan deletion.
-    console.warn(`invalidateAllRefreshTokens called for user ${userId}. Pattern deletion not implemented in MVP.`);
+    console.warn(
+      `invalidateAllRefreshTokens called for user ${userId}. Pattern deletion not implemented in MVP.`,
+    );
   }
 
   /**
@@ -86,14 +95,22 @@ export class RedisService {
       const redisClient = store.client as Redis;
       let cursor = '0';
       do {
-        const [nextCursor, keys] = await redisClient.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+        const [nextCursor, keys] = await redisClient.scan(
+          cursor,
+          'MATCH',
+          pattern,
+          'COUNT',
+          100,
+        );
         cursor = nextCursor;
         if (keys.length > 0) {
           await redisClient.del(...keys);
         }
       } while (cursor !== '0');
     } else {
-      console.warn('Native Redis client not found on cache store, delByPattern failed.');
+      console.warn(
+        'Native Redis client not found on cache store, delByPattern failed.',
+      );
     }
   }
 }

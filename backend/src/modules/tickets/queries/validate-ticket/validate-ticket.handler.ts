@@ -17,7 +17,10 @@ export class ValidateTicketHandler implements IQueryHandler<ValidateTicketQuery>
 
     const decoded = this.qrTokenService.verifyTicketToken(qrToken);
     if (!decoded) {
-      return { status: 'INVALID', message: 'QR code tidak valid atau kadaluarsa' };
+      return {
+        status: 'INVALID',
+        message: 'QR code tidak valid atau kadaluarsa',
+      };
     }
 
     const { ticketId } = decoded;
@@ -35,25 +38,34 @@ export class ValidateTicketHandler implements IQueryHandler<ValidateTicketQuery>
             order: {
               include: {
                 user: true,
-              }
-            }
+              },
+            },
           },
         },
       },
     });
 
     if (!ticket) {
-      return { status: 'INVALID', message: 'Tiket tidak ditemukan di database' };
+      return {
+        status: 'INVALID',
+        message: 'Tiket tidak ditemukan di database',
+      };
     }
 
     // Validation for organizer ownership
     const event = ticket.orderItem.ticketType.event;
     if (userRole === Role.ORGANIZER && event.organizerId !== userId) {
-      throw new ForbiddenException('Anda tidak memiliki akses untuk men-scan tiket event ini');
+      throw new ForbiddenException(
+        'Anda tidak memiliki akses untuk men-scan tiket event ini',
+      );
     }
 
     if (ticket.status === TicketStatus.USED) {
-      return { status: 'ALREADY_USED', message: 'Tiket sudah digunakan', usedAt: ticket.usedAt };
+      return {
+        status: 'ALREADY_USED',
+        message: 'Tiket sudah digunakan',
+        usedAt: ticket.usedAt,
+      };
     }
 
     return {

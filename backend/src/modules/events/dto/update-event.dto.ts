@@ -1,4 +1,10 @@
-import { IsOptional, MaxLength, IsUUID, IsDateString, IsUrl } from 'class-validator';
+import {
+  IsOptional,
+  MaxLength,
+  IsUUID,
+  IsDateString,
+  IsUrl,
+} from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateEventDto {

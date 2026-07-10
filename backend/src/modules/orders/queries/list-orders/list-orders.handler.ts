@@ -8,7 +8,15 @@ export class ListOrdersHandler implements IQueryHandler<ListOrdersQuery> {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(query: ListOrdersQuery) {
-    const { page = 1, limit = 10, status, userId, eventId, dateFrom, dateTo } = query.dto;
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      userId,
+      eventId,
+      dateFrom,
+      dateTo,
+    } = query.dto;
     const skip = (page - 1) * limit;
 
     const where: Prisma.OrderWhereInput = {};
@@ -55,11 +63,15 @@ export class ListOrdersHandler implements IQueryHandler<ListOrdersQuery> {
       this.prisma.order.count({ where }),
     ]);
 
-    const mappedOrders = orders.map(order => ({
+    const mappedOrders = orders.map((order) => ({
       ...order,
-      remainingSeconds: order.status === 'PENDING'
-        ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
-        : 0,
+      remainingSeconds:
+        order.status === 'PENDING'
+          ? Math.max(
+              0,
+              Math.floor((order.expiresAt.getTime() - Date.now()) / 1000),
+            )
+          : 0,
     }));
 
     return {

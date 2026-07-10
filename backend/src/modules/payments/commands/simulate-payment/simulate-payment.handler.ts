@@ -1,7 +1,11 @@
 import { CommandHandler, ICommandHandler, EventBus } from '@nestjs/cqrs';
 import { SimulatePaymentCommand } from './simulate-payment.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { OrderStatus, PaymentStatus } from '@prisma/client';
 import { PaymentCompletedEvent } from '../../events/payment-completed.event';
 import { OrderCancelledEvent } from '../../events/order-cancelled.event';
@@ -30,12 +34,16 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
     }
 
     if (order.userId !== userId) {
-      throw new ForbiddenException('Akses ditolak. Anda bukan pemilik pesanan ini.');
+      throw new ForbiddenException(
+        'Akses ditolak. Anda bukan pemilik pesanan ini.',
+      );
     }
 
     const payment = order.payment;
     if (!payment) {
-      throw new NotFoundException('Data pembayaran tidak ditemukan untuk pesanan ini');
+      throw new NotFoundException(
+        'Data pembayaran tidak ditemukan untuk pesanan ini',
+      );
     }
 
     // Idempotency check
@@ -48,7 +56,9 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
     }
 
     if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(`Tidak dapat memproses pembayaran untuk pesanan dengan status ${order.status}`);
+      throw new BadRequestException(
+        `Tidak dapat memproses pembayaran untuk pesanan dengan status ${order.status}`,
+      );
     }
 
     if (order.expiresAt < new Date()) {
@@ -73,7 +83,6 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
           where: { id: orderId },
           data: { status: OrderStatus.PAID },
         });
-
       } else {
         // Handle FAILED
         finalPayment = await tx.payment.update({
@@ -106,9 +115,13 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
 
     // Publish event
     if (dto.status === PaymentSimulationStatus.SUCCESS) {
-      this.eventBus.publish(new PaymentCompletedEvent(orderId, payment.id, userId));
+      this.eventBus.publish(
+        new PaymentCompletedEvent(orderId, payment.id, userId),
+      );
     } else {
-      this.eventBus.publish(new OrderCancelledEvent(orderId, 'Payment Failed Simulation'));
+      this.eventBus.publish(
+        new OrderCancelledEvent(orderId, 'Payment Failed Simulation'),
+      );
     }
 
     return {

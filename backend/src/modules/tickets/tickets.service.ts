@@ -11,7 +11,6 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { QrTokenService } from './qr-token.service';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
 
-
 @Injectable()
 export class TicketsService {
   constructor(
@@ -21,39 +20,64 @@ export class TicketsService {
     private readonly qrTokenService: QrTokenService,
   ) {}
 
-
-  createTicketType(eventId: string, dto: CreateTicketTypeDto, userId: string, userRole: Role) {
-    return this.commandBus.execute(new CreateTicketTypeCommand(eventId, dto, userId, userRole));
+  createTicketType(
+    eventId: string,
+    dto: CreateTicketTypeDto,
+    userId: string,
+    userRole: Role,
+  ) {
+    return this.commandBus.execute(
+      new CreateTicketTypeCommand(eventId, dto, userId, userRole),
+    );
   }
 
   getTicketTypes(eventId: string) {
     return this.queryBus.execute(new GetTicketTypesQuery(eventId));
   }
 
-  updateTicketType(eventId: string, ticketTypeId: string, dto: UpdateTicketTypeDto, userId: string, userRole: Role) {
-    return this.commandBus.execute(new UpdateTicketTypeCommand(eventId, ticketTypeId, dto, userId, userRole));
+  updateTicketType(
+    eventId: string,
+    ticketTypeId: string,
+    dto: UpdateTicketTypeDto,
+    userId: string,
+    userRole: Role,
+  ) {
+    return this.commandBus.execute(
+      new UpdateTicketTypeCommand(eventId, ticketTypeId, dto, userId, userRole),
+    );
   }
 
-  deleteTicketType(eventId: string, ticketTypeId: string, userId: string, userRole: Role) {
-    return this.commandBus.execute(new DeleteTicketTypeCommand(eventId, ticketTypeId, userId, userRole));
+  deleteTicketType(
+    eventId: string,
+    ticketTypeId: string,
+    userId: string,
+    userRole: Role,
+  ) {
+    return this.commandBus.execute(
+      new DeleteTicketTypeCommand(eventId, ticketTypeId, userId, userRole),
+    );
   }
 
-  async getMyTickets(userId: string, page: number = 1, limit: number = 10, eventId?: string) {
+  async getMyTickets(
+    userId: string,
+    page: number = 1,
+    limit: number = 10,
+    eventId?: string,
+  ) {
     const skip = (page - 1) * limit;
-    
+
     const where: Prisma.TicketWhereInput = {
       orderItem: {
-        order: { userId }
-      }
+        order: { userId },
+      },
     };
 
     if (eventId) {
       where.orderItem = {
         order: { userId },
-        ticketType: { eventId }
+        ticketType: { eventId },
       };
     }
-
 
     const [tickets, total] = await Promise.all([
       this.prisma.ticket.findMany({
@@ -67,35 +91,40 @@ export class TicketsService {
               ticketType: {
                 include: {
                   event: {
-                    select: { id: true, title: true, startDate: true, venue: true }
-                  }
-                }
-              }
-            }
-          }
-        }
+                    select: {
+                      id: true,
+                      title: true,
+                      startDate: true,
+                      venue: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       }),
-      this.prisma.ticket.count({ where })
+      this.prisma.ticket.count({ where }),
     ]);
 
-    const formattedData = tickets.map(t => ({
+    const formattedData = tickets.map((t) => ({
       id: t.id,
       status: t.status,
       qrToken: t.qrToken,
       ticketType: t.orderItem.ticketType.name,
-      event: t.orderItem.ticketType.event
+      event: t.orderItem.ticketType.event,
     }));
 
     return {
       data: formattedData,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
 
   async getTicketQr(userId: string, ticketId: string): Promise<Buffer> {
     const ticket = await this.prisma.ticket.findUnique({
       where: { id: ticketId },
-      include: { orderItem: { include: { order: true } } }
+      include: { orderItem: { include: { order: true } } },
     });
 
     if (!ticket) {

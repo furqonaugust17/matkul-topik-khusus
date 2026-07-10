@@ -12,7 +12,7 @@ export class OrderExpiryCron {
   @Cron(CronExpression.EVERY_MINUTE)
   async handleExpiredOrders() {
     this.logger.debug('Running Order Expiry Job...');
-    
+
     // Find all pending orders that have expired
     const expiredOrders = await this.prisma.order.findMany({
       where: {
@@ -30,25 +30,29 @@ export class OrderExpiryCron {
       return;
     }
 
-    this.logger.log(`Found ${expiredOrders.length} expired orders. Processing...`);
+    this.logger.log(
+      `Found ${expiredOrders.length} expired orders. Processing...`,
+    );
 
     for (const order of expiredOrders) {
       try {
         await this.prisma.$transaction(async (tx) => {
           // Idempotency / Atomicity check: only update if still PENDING
           const updatedOrder = await tx.order.updateMany({
-            where: { 
+            where: {
               id: order.id,
               status: OrderStatus.PENDING,
             },
-            data: { 
+            data: {
               status: OrderStatus.EXPIRED,
             },
           });
 
           // If no rows were updated, it means another process already handled this order
           if (updatedOrder.count === 0) {
-            this.logger.debug(`Order ${order.id} was already processed. Skipping.`);
+            this.logger.debug(
+              `Order ${order.id} was already processed. Skipping.`,
+            );
             return;
           }
 
@@ -61,7 +65,9 @@ export class OrderExpiryCron {
                 version: { increment: 1 },
               },
             });
-            this.logger.debug(`Expired order ${order.id}, returned ${item.qty} stock for ticket type ${item.ticketTypeId}`);
+            this.logger.debug(
+              `Expired order ${order.id}, returned ${item.qty} stock for ticket type ${item.ticketTypeId}`,
+            );
           }
 
           // Update payment status if exists
@@ -72,10 +78,13 @@ export class OrderExpiryCron {
             });
           }
         });
-        
+
         this.logger.log(`Successfully expired order ${order.id}`);
       } catch (error) {
-        this.logger.error(`Failed to expire order ${order.id}: ${error.message}`, error.stack);
+        this.logger.error(
+          `Failed to expire order ${order.id}: ${error.message}`,
+          error.stack,
+        );
         // Continue to the next order without blocking the entire batch
       }
     }

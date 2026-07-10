@@ -1,4 +1,11 @@
-import { Controller, Post, Get, Body, Param, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { PaymentsService } from './payments.service';
 import { SimulatePaymentDto } from './dto/simulate-payment.dto';
 import { SimulateWebhookDto } from './dto/simulate-webhook.dto';
@@ -25,7 +32,9 @@ export class PaymentsController {
   }
 
   @Post('webhook/simulate')
-  @ApiOperation({ summary: 'Simulate a webhook callback from a payment gateway' })
+  @ApiOperation({
+    summary: 'Simulate a webhook callback from a payment gateway',
+  })
   @ApiResponse({ status: 200, description: 'Webhook simulated successfully' })
   simulateWebhook(@Body() dto: SimulateWebhookDto) {
     return this.paymentsService.simulateWebhook(dto);

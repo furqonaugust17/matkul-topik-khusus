@@ -1,4 +1,12 @@
-import { Controller, Post, Patch, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Patch,
+  Body,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
@@ -40,12 +48,19 @@ export class AuthController {
   @Throttle({ auth: { limit: 5, ttl: 900000 } })
   @ApiOperation({ summary: 'Registrasi user baru' })
   @ApiBody({ type: RegisterDto })
-  @ApiResponse({ status: 201, description: 'Registrasi berhasil, email verifikasi dikirim.' })
+  @ApiResponse({
+    status: 201,
+    description: 'Registrasi berhasil, email verifikasi dikirim.',
+  })
   @ApiResponse({ status: 400, description: 'Validasi input gagal.' })
   @ApiResponse({ status: 409, description: 'Email sudah terdaftar.' })
-  async register(@Body() registerDto: RegisterDto): Promise<{ message: string }> {
+  async register(
+    @Body() registerDto: RegisterDto,
+  ): Promise<{ message: string }> {
     await this.commandBus.execute(new RegisterCommand(registerDto));
-    return { message: 'Registrasi berhasil. Silakan cek email Anda untuk verifikasi.' };
+    return {
+      message: 'Registrasi berhasil. Silakan cek email Anda untuk verifikasi.',
+    };
   }
 
   @Post('verify-email')
@@ -54,7 +69,9 @@ export class AuthController {
   @ApiBody({ type: VerifyEmailDto })
   @ApiResponse({ status: 200, description: 'Email berhasil diverifikasi.' })
   @ApiResponse({ status: 400, description: 'Token tidak valid.' })
-  async verifyEmail(@Body() verifyEmailDto: VerifyEmailDto): Promise<{ message: string }> {
+  async verifyEmail(
+    @Body() verifyEmailDto: VerifyEmailDto,
+  ): Promise<{ message: string }> {
     await this.commandBus.execute(new VerifyEmailCommand(verifyEmailDto));
     return { message: 'Email berhasil diverifikasi.' };
   }
@@ -64,12 +81,23 @@ export class AuthController {
   @Throttle({ default: { limit: 3, ttl: 900000 } }) // 3 requests per 15 minutes
   @ApiOperation({ summary: 'Kirim ulang email verifikasi' })
   @ApiBody({ type: ResendVerificationDto })
-  @ApiResponse({ status: 200, description: 'Email verifikasi dikirim ulang jika email terdaftar dan belum diverifikasi.' })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Email verifikasi dikirim ulang jika email terdaftar dan belum diverifikasi.',
+  })
   @ApiResponse({ status: 400, description: 'Email sudah diverifikasi.' })
-  async resendVerification(@Body() resendVerificationDto: ResendVerificationDto): Promise<{ message: string }> {
-    await this.commandBus.execute(new ResendVerificationCommand(resendVerificationDto));
+  async resendVerification(
+    @Body() resendVerificationDto: ResendVerificationDto,
+  ): Promise<{ message: string }> {
+    await this.commandBus.execute(
+      new ResendVerificationCommand(resendVerificationDto),
+    );
     // Always return success to prevent email enumeration
-    return { message: 'Jika email Anda terdaftar, kami telah mengirimkan link verifikasi baru.' };
+    return {
+      message:
+        'Jika email Anda terdaftar, kami telah mengirimkan link verifikasi baru.',
+    };
   }
 
   @Post('login')
@@ -95,7 +123,9 @@ export class AuthController {
     @Body() refreshTokenDto: RefreshTokenDto,
     @Req() req: any,
   ): Promise<RefreshTokenResult> {
-    return this.commandBus.execute(new RefreshTokenCommand(refreshTokenDto, req.user));
+    return this.commandBus.execute(
+      new RefreshTokenCommand(refreshTokenDto, req.user),
+    );
   }
 
   @Post('logout')
@@ -118,10 +148,15 @@ export class AuthController {
   @ApiOperation({ summary: 'Kirim email reset password' })
   @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({ status: 200, description: 'Email reset password dikirim.' })
-  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto): Promise<{ message: string }> {
+  async forgotPassword(
+    @Body() forgotPasswordDto: ForgotPasswordDto,
+  ): Promise<{ message: string }> {
     await this.commandBus.execute(new ForgotPasswordCommand(forgotPasswordDto));
     // Always return success
-    return { message: 'Jika email Anda terdaftar, instruksi reset password telah dikirim.' };
+    return {
+      message:
+        'Jika email Anda terdaftar, instruksi reset password telah dikirim.',
+    };
   }
 
   @Post('reset-password')
@@ -129,8 +164,13 @@ export class AuthController {
   @ApiOperation({ summary: 'Reset password' })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({ status: 200, description: 'Password berhasil direset.' })
-  @ApiResponse({ status: 400, description: 'Token tidak valid atau kedaluwarsa.' })
-  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto): Promise<{ message: string }> {
+  @ApiResponse({
+    status: 400,
+    description: 'Token tidak valid atau kedaluwarsa.',
+  })
+  async resetPassword(
+    @Body() resetPasswordDto: ResetPasswordDto,
+  ): Promise<{ message: string }> {
     await this.commandBus.execute(new ResetPasswordCommand(resetPasswordDto));
     return { message: 'Password berhasil diubah. Silakan login kembali.' };
   }
@@ -146,7 +186,9 @@ export class AuthController {
     @Body() changePasswordDto: ChangePasswordDto,
     @Req() req: any,
   ): Promise<{ message: string }> {
-    await this.commandBus.execute(new ChangePasswordCommand(changePasswordDto, req.user.id));
+    await this.commandBus.execute(
+      new ChangePasswordCommand(changePasswordDto, req.user.id),
+    );
     return { message: 'Password berhasil diubah.' };
   }
 }

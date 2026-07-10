@@ -24,7 +24,9 @@ export class OrdersService {
   }
 
   cancelOrder(orderId: string, userId: string, userRole: Role) {
-    return this.commandBus.execute(new CancelOrderCommand(orderId, userId, userRole));
+    return this.commandBus.execute(
+      new CancelOrderCommand(orderId, userId, userRole),
+    );
   }
 
   getOrder(orderId: string, userId: string, userRole: Role) {
@@ -35,8 +37,15 @@ export class OrdersService {
     return this.queryBus.execute(new GetOrderHistoryQuery(userId, dto));
   }
 
-  getEventOrders(eventId: string, dto: GetEventOrdersDto, userId: string, userRole: Role) {
-    return this.queryBus.execute(new GetEventOrdersQuery(eventId, dto, userId, userRole));
+  getEventOrders(
+    eventId: string,
+    dto: GetEventOrdersDto,
+    userId: string,
+    userRole: Role,
+  ) {
+    return this.queryBus.execute(
+      new GetEventOrdersQuery(eventId, dto, userId, userRole),
+    );
   }
 
   listAllOrders(dto: ListOrdersDto) {

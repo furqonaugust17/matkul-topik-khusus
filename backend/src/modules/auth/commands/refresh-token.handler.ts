@@ -32,13 +32,18 @@ export class RefreshTokenCommandHandler implements ICommandHandler<RefreshTokenC
     }
 
     // 2. Cek apakah token masih valid (belum di-blacklist/rotasi)
-    const storedHash = await this.redisService.validateRefreshToken(userId, jti);
-    
+    const storedHash = await this.redisService.validateRefreshToken(
+      userId,
+      jti,
+    );
+
     if (!storedHash) {
       // Jika token tidak ada di Redis, kemungkinan besar ini replay attack / rotasi sudah terjadi.
       // Opsional: Invalidate ALL tokens (security measure)
       await this.redisService.invalidateAllRefreshTokens(userId);
-      throw new UnauthorizedException('Refresh token invalid atau sudah digunakan');
+      throw new UnauthorizedException(
+        'Refresh token invalid atau sudah digunakan',
+      );
     }
 
     // Verify token hash
@@ -59,12 +64,18 @@ export class RefreshTokenCommandHandler implements ICommandHandler<RefreshTokenC
 
     // 4 & 5. Generate access token & refresh token baru
     const accessToken = this.tokenService.generateAccessToken(user);
-    const { token: newRefreshToken, jti: newJti } = this.tokenService.generateRefreshToken(user);
+    const { token: newRefreshToken, jti: newJti } =
+      this.tokenService.generateRefreshToken(user);
 
     // 6. Simpan refresh token baru
     const newRefreshTokenHash = await bcrypt.hash(newRefreshToken, 10);
     const ttlInMs = 7 * 24 * 60 * 60 * 1000;
-    await this.redisService.storeRefreshToken(user.id, newJti, newRefreshTokenHash, ttlInMs);
+    await this.redisService.storeRefreshToken(
+      user.id,
+      newJti,
+      newRefreshTokenHash,
+      ttlInMs,
+    );
 
     // 7. Return tokens
     return {

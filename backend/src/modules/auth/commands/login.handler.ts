@@ -50,13 +50,19 @@ export class LoginCommandHandler implements ICommandHandler<LoginCommand> {
 
     // 5 & 6. Generate tokens
     const accessToken = this.tokenService.generateAccessToken(user);
-    const { token: refreshToken, jti } = this.tokenService.generateRefreshToken(user);
+    const { token: refreshToken, jti } =
+      this.tokenService.generateRefreshToken(user);
 
     // 7. Simpan refresh token hash ke Redis
     const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
     const ttlInMs = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
-    
-    await this.redisService.storeRefreshToken(user.id, jti, refreshTokenHash, ttlInMs);
+
+    await this.redisService.storeRefreshToken(
+      user.id,
+      jti,
+      refreshTokenHash,
+      ttlInMs,
+    );
 
     // 8. Return result
     return {

@@ -28,11 +28,11 @@ export class GetOrderHistoryHandler implements IQueryHandler<GetOrderHistoryQuer
         orderBy: { createdAt: 'desc' },
         include: {
           orderItems: {
-            include: { 
+            include: {
               ticketType: {
-                include: { event: true }
-              }
-            }
+                include: { event: true },
+              },
+            },
           },
           payment: true,
         },
@@ -40,11 +40,15 @@ export class GetOrderHistoryHandler implements IQueryHandler<GetOrderHistoryQuer
       this.prisma.order.count({ where }),
     ]);
 
-    const mappedOrders = orders.map(order => ({
+    const mappedOrders = orders.map((order) => ({
       ...order,
-      remainingSeconds: order.status === 'PENDING'
-        ? Math.max(0, Math.floor((order.expiresAt.getTime() - Date.now()) / 1000))
-        : 0,
+      remainingSeconds:
+        order.status === 'PENDING'
+          ? Math.max(
+              0,
+              Math.floor((order.expiresAt.getTime() - Date.now()) / 1000),
+            )
+          : 0,
     }));
 
     return {

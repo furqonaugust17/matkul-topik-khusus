@@ -6,14 +6,12 @@ import { checkEventOwnership } from '../../utils/ownership.util';
 import { EventStatus, OrderStatus } from '@prisma/client';
 import { RedisService } from '../../../redis/redis.service';
 
-
 @CommandHandler(UpdateEventCommand)
 export class UpdateEventHandler implements ICommandHandler<UpdateEventCommand> {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
   ) {}
-
 
   async execute(command: UpdateEventCommand) {
     const { id, dto, userId, userRole } = command;
@@ -38,7 +36,9 @@ export class UpdateEventHandler implements ICommandHandler<UpdateEventCommand> {
 
       if (paidOrdersCount > 0) {
         if (dto.startDate || dto.endDate) {
-          throw new BadRequestException('Tidak dapat mengubah tanggal event yang sudah dipublikasi dan memiliki pesanan yang telah dibayar');
+          throw new BadRequestException(
+            'Tidak dapat mengubah tanggal event yang sudah dipublikasi dan memiliki pesanan yang telah dibayar',
+          );
         }
       }
     }

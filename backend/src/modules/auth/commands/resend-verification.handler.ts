@@ -24,7 +24,7 @@ export class ResendVerificationCommandHandler implements ICommandHandler<ResendV
       // Return success / bad request ? Task requirement says:
       // "Jika sudah verified -> throw BadRequestException"
       // If user not found, we shouldn't throw error to avoid email enumeration, but we can return early.
-      return; 
+      return;
     }
 
     if (user.isEmailVerified) {

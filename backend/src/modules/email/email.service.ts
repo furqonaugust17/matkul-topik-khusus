@@ -9,7 +9,10 @@ export class EmailService {
 
   constructor(private readonly configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
-      host: this.configService.get<string>('SMTP_HOST', 'sandbox.smtp.mailtrap.io'),
+      host: this.configService.get<string>(
+        'SMTP_HOST',
+        'sandbox.smtp.mailtrap.io',
+      ),
       port: this.configService.get<number>('SMTP_PORT', 2525),
       auth: {
         user: this.configService.get<string>('SMTP_USER', ''),
@@ -19,12 +22,18 @@ export class EmailService {
   }
 
   async sendVerificationEmail(email: string, token: string): Promise<void> {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const frontendUrl = this.configService.get<string>(
+      'FRONTEND_URL',
+      'http://localhost:3000',
+    );
     const verificationLink = `${frontendUrl}/verify-email?token=${token}`;
 
     try {
       await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_FROM', '"EventHub" <noreply@eventhub.local>'),
+        from: this.configService.get<string>(
+          'SMTP_FROM',
+          '"EventHub" <noreply@eventhub.local>',
+        ),
         to: email,
         subject: 'Verifikasi Email EventHub',
         html: `
@@ -36,19 +45,28 @@ export class EmailService {
       });
       this.logger.log(`Verification email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send verification email to ${email}`, error.stack);
-      // We don't throw here to avoid failing the main transaction if email fails, 
+      this.logger.error(
+        `Failed to send verification email to ${email}`,
+        error.stack,
+      );
+      // We don't throw here to avoid failing the main transaction if email fails,
       // but in a production environment, we might use a queue (RabbitMQ) for retries.
     }
   }
 
   async sendResetPasswordEmail(email: string, token: string): Promise<void> {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const frontendUrl = this.configService.get<string>(
+      'FRONTEND_URL',
+      'http://localhost:3000',
+    );
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
 
     try {
       await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_FROM', '"EventHub" <noreply@eventhub.local>'),
+        from: this.configService.get<string>(
+          'SMTP_FROM',
+          '"EventHub" <noreply@eventhub.local>',
+        ),
         to: email,
         subject: 'Reset Password EventHub',
         html: `
@@ -62,14 +80,24 @@ export class EmailService {
       });
       this.logger.log(`Reset password email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send reset password email to ${email}`, error.stack);
+      this.logger.error(
+        `Failed to send reset password email to ${email}`,
+        error.stack,
+      );
     }
   }
 
-  async sendEmail(options: { to: string; subject: string; html: string }): Promise<void> {
+  async sendEmail(options: {
+    to: string;
+    subject: string;
+    html: string;
+  }): Promise<void> {
     try {
       await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_FROM', '"EventHub" <noreply@eventhub.local>'),
+        from: this.configService.get<string>(
+          'SMTP_FROM',
+          '"EventHub" <noreply@eventhub.local>',
+        ),
         to: options.to,
         subject: options.subject,
         html: options.html,

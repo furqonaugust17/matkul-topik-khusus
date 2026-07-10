@@ -1,7 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DeleteTicketTypeCommand } from './delete-ticket-type.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { checkEventOwnership } from '../../../events/utils/ownership.util';
 import { EventStatus } from '@prisma/client';
 
@@ -23,7 +27,9 @@ export class DeleteTicketTypeHandler implements ICommandHandler<DeleteTicketType
     checkEventOwnership(event.organizerId, userId, userRole);
 
     if (event.status !== EventStatus.DRAFT) {
-      throw new BadRequestException('Hanya dapat menghapus tipe tiket pada event dengan status DRAFT');
+      throw new BadRequestException(
+        'Hanya dapat menghapus tipe tiket pada event dengan status DRAFT',
+      );
     }
 
     const ticketType = await this.prisma.ticketType.findFirst({
@@ -40,7 +46,9 @@ export class DeleteTicketTypeHandler implements ICommandHandler<DeleteTicketType
     }
 
     if (ticketType._count.orderItems > 0) {
-      throw new ConflictException('Tidak dapat menghapus tipe tiket yang sudah memiliki pesanan');
+      throw new ConflictException(
+        'Tidak dapat menghapus tipe tiket yang sudah memiliki pesanan',
+      );
     }
 
     await this.prisma.ticketType.delete({

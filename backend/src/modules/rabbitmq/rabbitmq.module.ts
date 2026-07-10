@@ -4,7 +4,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RabbitMQProducerService } from './rabbitmq-producer.service';
 import { DashboardUpdateConsumer } from './consumers/dashboard-update.consumer';
 
-
 @Global()
 @Module({
   imports: [
@@ -22,13 +21,15 @@ import { DashboardUpdateConsumer } from './consumers/dashboard-update.consumer';
             type: 'direct',
           },
         ],
-        uri: configService.get<string>('RABBITMQ_URL', 'amqp://guest:guest@localhost:5672'),
+        uri: configService.get<string>(
+          'RABBITMQ_URL',
+          'amqp://guest:guest@localhost:5672',
+        ),
         connectionInitOptions: { wait: false },
       }),
     }),
   ],
   providers: [RabbitMQProducerService, DashboardUpdateConsumer],
   exports: [GoLevelUpRabbitMQModule, RabbitMQProducerService],
-
 })
 export class RabbitmqModule {}

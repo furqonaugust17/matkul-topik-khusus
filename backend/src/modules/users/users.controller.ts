@@ -1,4 +1,14 @@
-import { Controller, Get, Patch, Delete, Body, Param, Query, ParseUUIDPipe, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  ParseUUIDPipe,
+  Req,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -24,7 +34,10 @@ export class UsersController {
   @Get('me')
   @Auth(Role.SUPER_ADMIN, Role.ADMIN, Role.ORGANIZER, Role.CUSTOMER)
   @ApiOperation({ summary: 'Dapatkan profil user saat ini' })
-  @ApiResponse({ status: 200, description: 'Profil dikembalikan tanpa hash password.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profil dikembalikan tanpa hash password.',
+  })
   getProfile(@Req() req: any) {
     return this.queryBus.execute(new GetProfileQuery(req.user.id));
   }
@@ -34,7 +47,9 @@ export class UsersController {
   @ApiOperation({ summary: 'Update profil user saat ini' })
   @ApiResponse({ status: 200, description: 'Profil berhasil diperbarui.' })
   updateProfile(@Body() updateProfileDto: UpdateProfileDto, @Req() req: any) {
-    return this.commandBus.execute(new UpdateProfileCommand(req.user.id, updateProfileDto));
+    return this.commandBus.execute(
+      new UpdateProfileCommand(req.user.id, updateProfileDto),
+    );
   }
 
   @Get()
@@ -58,20 +73,28 @@ export class UsersController {
   @Auth(Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Update role user (Super Admin)' })
   @ApiResponse({ status: 200, description: 'Role berhasil diperbarui.' })
-  @ApiResponse({ status: 400, description: 'Tidak bisa update role diri sendiri.' })
+  @ApiResponse({
+    status: 400,
+    description: 'Tidak bisa update role diri sendiri.',
+  })
   updateUserRole(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateRoleDto: UpdateRoleDto,
     @Req() req: any,
   ) {
-    return this.commandBus.execute(new UpdateRoleCommand(id, req.user.id, updateRoleDto));
+    return this.commandBus.execute(
+      new UpdateRoleCommand(id, req.user.id, updateRoleDto),
+    );
   }
 
   @Delete(':id')
   @Auth(Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Hapus (soft delete) user (Super Admin)' })
   @ApiResponse({ status: 200, description: 'User berhasil dihapus.' })
-  @ApiResponse({ status: 400, description: 'Tidak bisa menghapus diri sendiri.' })
+  @ApiResponse({
+    status: 400,
+    description: 'Tidak bisa menghapus diri sendiri.',
+  })
   deleteUser(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
     return this.commandBus.execute(new DeleteUserCommand(id, req.user.id));
   }

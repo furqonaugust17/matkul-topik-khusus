@@ -13,10 +13,7 @@ import { OrderCreatedHandler } from './events/order-created.handler';
 import { OrderExpiredHandler } from './events/order-expired.handler';
 import { OrderExpiryCron } from './orders.cron';
 
-const CommandHandlers = [
-  CreateOrderHandler,
-  CancelOrderHandler,
-];
+const CommandHandlers = [CreateOrderHandler, CancelOrderHandler];
 
 const QueryHandlers = [
   GetOrderHandler,
@@ -25,10 +22,7 @@ const QueryHandlers = [
   ListOrdersHandler,
 ];
 
-const EventHandlers = [
-  OrderCreatedHandler,
-  OrderExpiredHandler,
-];
+const EventHandlers = [OrderCreatedHandler, OrderExpiredHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],

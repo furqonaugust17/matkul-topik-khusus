@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
@@ -7,7 +17,12 @@ import { GetMyEventsDto } from './dto/get-my-events.dto';
 import { Auth } from '../../common/decorators/auth.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('Events')
 @Controller('api/v1/events')
@@ -27,7 +42,10 @@ export class EventsController {
 
   @Get()
   @ApiOperation({ summary: 'Search and list published events (public)' })
-  @ApiResponse({ status: 200, description: 'Returns paginated list of published events' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns paginated list of published events',
+  })
   findAll(@Query() query: SearchEventsDto) {
     return this.eventsService.searchEvents(query);
   }
@@ -35,7 +53,10 @@ export class EventsController {
   @Get('my-events')
   @Auth(Role.ORGANIZER)
   @ApiOperation({ summary: 'Get organizer own events' })
-  @ApiResponse({ status: 200, description: 'Returns paginated list of own events' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns paginated list of own events',
+  })
   findMyEvents(
     @Query() query: GetMyEventsDto,
     @CurrentUser('id') userId: string,

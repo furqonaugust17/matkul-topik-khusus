@@ -28,7 +28,10 @@ export class TokenService {
     };
 
     return this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_ACCESS_SECRET', 'access_secret_123'),
+      secret: this.configService.get<string>(
+        'JWT_ACCESS_SECRET',
+        'access_secret_123',
+      ),
       expiresIn: '15m',
     });
   }
@@ -44,7 +47,10 @@ export class TokenService {
     };
 
     const token = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET', 'refresh_secret_123'),
+      secret: this.configService.get<string>(
+        'JWT_REFRESH_SECRET',
+        'refresh_secret_123',
+      ),
       expiresIn: '7d',
     });
 

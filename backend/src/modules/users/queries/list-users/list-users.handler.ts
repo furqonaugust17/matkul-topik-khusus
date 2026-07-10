@@ -48,7 +48,9 @@ export class ListUsersHandler implements IQueryHandler<ListUsersQuery> {
     ]);
 
     return {
-      data: users.map((user: Prisma.UserGetPayload<{}>) => this.excludePassword(user)),
+      data: users.map((user: Prisma.UserGetPayload<{}>) =>
+        this.excludePassword(user),
+      ),
       meta: {
         total,
         page: Number(page),

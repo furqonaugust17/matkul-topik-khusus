@@ -6,14 +6,12 @@ import { checkEventOwnership } from '../../utils/ownership.util';
 import { OrderStatus } from '@prisma/client';
 import { RedisService } from '../../../redis/redis.service';
 
-
 @CommandHandler(DeleteEventCommand)
 export class DeleteEventHandler implements ICommandHandler<DeleteEventCommand> {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
   ) {}
-
 
   async execute(command: DeleteEventCommand) {
     const { id, userId, userRole } = command;
@@ -36,7 +34,9 @@ export class DeleteEventHandler implements ICommandHandler<DeleteEventCommand> {
     });
 
     if (activeOrdersCount > 0) {
-      throw new BadRequestException('Event dengan pesanan aktif (PENDING/PAID) tidak dapat dihapus');
+      throw new BadRequestException(
+        'Event dengan pesanan aktif (PENDING/PAID) tidak dapat dihapus',
+      );
     }
 
     const deletedEvent = await this.prisma.event.update({

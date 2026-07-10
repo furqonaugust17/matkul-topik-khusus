@@ -24,7 +24,9 @@ export class DeleteVenueHandler implements ICommandHandler<DeleteVenueCommand> {
     }
 
     if (existingVenue._count.events > 0) {
-      throw new ConflictException('Venue tidak dapat dihapus karena masih digunakan oleh event');
+      throw new ConflictException(
+        'Venue tidak dapat dihapus karena masih digunakan oleh event',
+      );
     }
 
     await this.prisma.venue.delete({

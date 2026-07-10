@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { EmailModule } from './modules/email/email.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { RedisModule } from './modules/redis/redis.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { UsersModule } from './modules/users/users.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { VenuesModule } from './modules/venues/venues.module';
@@ -59,10 +60,10 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
             name: 'checkout',
             ttl: 60000, // 1 minute
             limit: 5,
-          }
+          },
         ],
         storage: new ThrottlerStorageRedisService(
-          `redis://${config.get('REDIS_HOST') || 'redis'}:${config.get('REDIS_PORT') || 6379}`
+          `redis://${config.get('REDIS_HOST') || 'redis'}:${config.get('REDIS_PORT') || 6379}`,
         ),
       }),
     }),
@@ -80,6 +81,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     PaymentsModule,
     RabbitmqModule,
     NotificationsModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [

@@ -21,7 +21,10 @@ export class CheckInTicketHandler implements ICommandHandler<CheckInTicketComman
 
     const decoded = this.qrTokenService.verifyTicketToken(qrToken);
     if (!decoded) {
-      return { status: 'INVALID', message: 'QR code tidak valid atau kadaluarsa' };
+      return {
+        status: 'INVALID',
+        message: 'QR code tidak valid atau kadaluarsa',
+      };
     }
 
     const { ticketId } = decoded;
@@ -39,25 +42,34 @@ export class CheckInTicketHandler implements ICommandHandler<CheckInTicketComman
             order: {
               include: {
                 user: true,
-              }
-            }
+              },
+            },
           },
         },
       },
     });
 
     if (!ticket) {
-      return { status: 'INVALID', message: 'Tiket tidak ditemukan di database' };
+      return {
+        status: 'INVALID',
+        message: 'Tiket tidak ditemukan di database',
+      };
     }
 
     // Validation for organizer ownership
     const event = ticket.orderItem.ticketType.event;
     if (userRole === Role.ORGANIZER && event.organizerId !== userId) {
-      throw new ForbiddenException('Anda tidak memiliki akses untuk men-scan tiket event ini');
+      throw new ForbiddenException(
+        'Anda tidak memiliki akses untuk men-scan tiket event ini',
+      );
     }
 
     if (ticket.status === TicketStatus.USED) {
-      return { status: 'ALREADY_USED', message: 'Tiket sudah digunakan', usedAt: ticket.usedAt };
+      return {
+        status: 'ALREADY_USED',
+        message: 'Tiket sudah digunakan',
+        usedAt: ticket.usedAt,
+      };
     }
 
     // Atomic update to prevent race conditions
@@ -74,8 +86,14 @@ export class CheckInTicketHandler implements ICommandHandler<CheckInTicketComman
 
     if (updateResult.count === 0) {
       // Means another scan already checked it in concurrently
-      const updatedTicket = await this.prisma.ticket.findUnique({ where: { id: ticketId } });
-      return { status: 'ALREADY_USED', message: 'Tiket baru saja digunakan', usedAt: updatedTicket?.usedAt };
+      const updatedTicket = await this.prisma.ticket.findUnique({
+        where: { id: ticketId },
+      });
+      return {
+        status: 'ALREADY_USED',
+        message: 'Tiket baru saja digunakan',
+        usedAt: updatedTicket?.usedAt,
+      };
     }
 
     // Log the successful check-in via event

@@ -5,7 +5,6 @@ import { Prisma, EventStatus } from '@prisma/client';
 import { RedisService } from '../../../redis/redis.service';
 import * as crypto from 'crypto';
 
-
 @QueryHandler(SearchEventsQuery)
 export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
   constructor(
@@ -14,7 +13,10 @@ export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
   ) {}
 
   async execute(query: SearchEventsQuery) {
-    const hash = crypto.createHash('md5').update(JSON.stringify(query.dto)).digest('hex');
+    const hash = crypto
+      .createHash('md5')
+      .update(JSON.stringify(query.dto))
+      .digest('hex');
     const cacheKey = `event:list:${hash}`;
 
     const cachedData = await this.redisService.get(cacheKey);
@@ -91,5 +93,4 @@ export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
 
     return result;
   }
-
 }

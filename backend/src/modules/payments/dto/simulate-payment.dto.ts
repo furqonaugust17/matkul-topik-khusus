@@ -7,11 +7,17 @@ export enum PaymentSimulationStatus {
 }
 
 export class SimulatePaymentDto {
-  @ApiProperty({ description: 'Simulated result of the payment', enum: PaymentSimulationStatus })
+  @ApiProperty({
+    description: 'Simulated result of the payment',
+    enum: PaymentSimulationStatus,
+  })
   @IsEnum(PaymentSimulationStatus)
   status: PaymentSimulationStatus;
 
-  @ApiPropertyOptional({ description: 'Payment method used', example: 'BANK_TRANSFER' })
+  @ApiPropertyOptional({
+    description: 'Payment method used',
+    example: 'BANK_TRANSFER',
+  })
   @IsOptional()
   @IsString()
   method?: string;

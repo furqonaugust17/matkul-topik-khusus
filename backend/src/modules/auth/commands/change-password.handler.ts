@@ -25,7 +25,10 @@ export class ChangePasswordCommandHandler implements ICommandHandler<ChangePassw
     }
 
     // 1. Verifikasi current password
-    const isPasswordValid = await bcrypt.compare(currentPassword, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash,
+    );
     if (!isPasswordValid) {
       throw new BadRequestException('Password saat ini tidak valid');
     }

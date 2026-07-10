@@ -1,8 +1,18 @@
-import { IsNotEmpty, MaxLength, IsOptional, IsNumber, Min, IsInt } from 'class-validator';
+import {
+  IsNotEmpty,
+  MaxLength,
+  IsOptional,
+  IsNumber,
+  Min,
+  IsInt,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateTicketTypeDto {
-  @ApiProperty({ description: 'Ticket name (e.g., VIP, Regular)', maxLength: 100 })
+  @ApiProperty({
+    description: 'Ticket name (e.g., VIP, Regular)',
+    maxLength: 100,
+  })
   @IsNotEmpty()
   @MaxLength(100)
   name: string;

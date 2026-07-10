@@ -18,7 +18,10 @@ export class GetEventOrdersDto {
   @Min(1)
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'Filter by order status', enum: OrderStatus })
+  @ApiPropertyOptional({
+    description: 'Filter by order status',
+    enum: OrderStatus,
+  })
   @IsOptional()
   @IsEnum(OrderStatus)
   status?: OrderStatus;

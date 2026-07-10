@@ -6,14 +6,12 @@ import { checkEventOwnership } from '../../utils/ownership.util';
 import { EventStatus } from '@prisma/client';
 import { RedisService } from '../../../redis/redis.service';
 
-
 @CommandHandler(PublishEventCommand)
 export class PublishEventHandler implements ICommandHandler<PublishEventCommand> {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
   ) {}
-
 
   async execute(command: PublishEventCommand) {
     const { id, userId, userRole } = command;
@@ -34,11 +32,15 @@ export class PublishEventHandler implements ICommandHandler<PublishEventCommand>
     checkEventOwnership(event.organizerId, userId, userRole);
 
     if (event.status !== EventStatus.DRAFT) {
-      throw new BadRequestException('Hanya event dengan status DRAFT yang bisa dipublikasi');
+      throw new BadRequestException(
+        'Hanya event dengan status DRAFT yang bisa dipublikasi',
+      );
     }
 
     if (event._count.ticketTypes === 0) {
-      throw new BadRequestException('Event harus memiliki minimal 1 tipe tiket untuk dipublikasi');
+      throw new BadRequestException(
+        'Event harus memiliki minimal 1 tipe tiket untuk dipublikasi',
+      );
     }
 
     if (new Date(event.startDate) <= new Date()) {

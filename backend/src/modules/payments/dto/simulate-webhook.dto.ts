@@ -11,7 +11,10 @@ export class SimulateWebhookDto {
   @IsUUID()
   idempotencyKey: string;
 
-  @ApiProperty({ description: 'Status of the payment from external gateway', enum: PaymentSimulationStatus })
+  @ApiProperty({
+    description: 'Status of the payment from external gateway',
+    enum: PaymentSimulationStatus,
+  })
   @IsEnum(PaymentSimulationStatus)
   status: PaymentSimulationStatus;
 }

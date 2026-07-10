@@ -15,7 +15,9 @@ export class PaymentsService {
   ) {}
 
   simulatePayment(orderId: string, userId: string, dto: SimulatePaymentDto) {
-    return this.commandBus.execute(new SimulatePaymentCommand(orderId, userId, dto));
+    return this.commandBus.execute(
+      new SimulatePaymentCommand(orderId, userId, dto),
+    );
   }
 
   simulateWebhook(dto: SimulateWebhookDto) {
@@ -23,6 +25,8 @@ export class PaymentsService {
   }
 
   getPayment(orderId: string, userId: string, userRole: Role) {
-    return this.queryBus.execute(new GetPaymentQuery(orderId, userId, userRole));
+    return this.queryBus.execute(
+      new GetPaymentQuery(orderId, userId, userRole),
+    );
   }
 }

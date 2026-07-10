@@ -17,6 +17,8 @@ export class ChangePasswordDto {
 
   @ApiProperty({ example: 'NewPassword123' })
   @IsNotEmpty({ message: 'Konfirmasi password tidak boleh kosong' })
-  @Match('newPassword', { message: 'Konfirmasi password tidak cocok dengan password baru' })
+  @Match('newPassword', {
+    message: 'Konfirmasi password tidak cocok dengan password baru',
+  })
   confirmPassword: string;
 }

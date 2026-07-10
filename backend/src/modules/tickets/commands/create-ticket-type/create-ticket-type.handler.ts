@@ -23,7 +23,9 @@ export class CreateTicketTypeHandler implements ICommandHandler<CreateTicketType
     checkEventOwnership(event.organizerId, userId, userRole);
 
     if (event.status !== EventStatus.DRAFT) {
-      throw new BadRequestException('Hanya dapat menambahkan tipe tiket ke event dengan status DRAFT');
+      throw new BadRequestException(
+        'Hanya dapat menambahkan tipe tiket ke event dengan status DRAFT',
+      );
     }
 
     return this.prisma.ticketType.create({

@@ -1,11 +1,25 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { TicketsService } from './tickets.service';
 import { CreateTicketTypeDto } from './dto/create-ticket-type.dto';
 import { UpdateTicketTypeDto } from './dto/update-ticket-type.dto';
 import { Auth } from '../../common/decorators/auth.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('Ticket Types')
 @Controller('api/v1/events/:eventId/ticket-types')
@@ -22,7 +36,12 @@ export class TicketsController {
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: Role,
   ) {
-    return this.ticketsService.createTicketType(eventId, createTicketTypeDto, userId, userRole);
+    return this.ticketsService.createTicketType(
+      eventId,
+      createTicketTypeDto,
+      userId,
+      userRole,
+    );
   }
 
   @Get()
@@ -43,7 +62,13 @@ export class TicketsController {
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: Role,
   ) {
-    return this.ticketsService.updateTicketType(eventId, ticketTypeId, updateTicketTypeDto, userId, userRole);
+    return this.ticketsService.updateTicketType(
+      eventId,
+      ticketTypeId,
+      updateTicketTypeDto,
+      userId,
+      userRole,
+    );
   }
 
   @Delete(':ticketTypeId')
@@ -56,6 +81,11 @@ export class TicketsController {
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: Role,
   ) {
-    return this.ticketsService.deleteTicketType(eventId, ticketTypeId, userId, userRole);
+    return this.ticketsService.deleteTicketType(
+      eventId,
+      ticketTypeId,
+      userId,
+      userRole,
+    );
   }
 }

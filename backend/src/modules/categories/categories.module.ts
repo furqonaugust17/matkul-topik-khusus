@@ -15,18 +15,11 @@ const CommandHandlers = [
   DeleteCategoryHandler,
 ];
 
-const QueryHandlers = [
-  GetCategoriesHandler,
-  GetCategoryByIdHandler,
-];
+const QueryHandlers = [GetCategoriesHandler, GetCategoryByIdHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],
   controllers: [CategoriesController],
-  providers: [
-    CategoriesService,
-    ...CommandHandlers,
-    ...QueryHandlers,
-  ],
+  providers: [CategoriesService, ...CommandHandlers, ...QueryHandlers],
 })
 export class CategoriesModule {}

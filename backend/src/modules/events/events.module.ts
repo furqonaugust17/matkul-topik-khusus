@@ -29,10 +29,6 @@ const QueryHandlers = [
 @Module({
   imports: [CqrsModule, PrismaModule],
   controllers: [EventsController],
-  providers: [
-    EventsService,
-    ...CommandHandlers,
-    ...QueryHandlers,
-  ],
+  providers: [EventsService, ...CommandHandlers, ...QueryHandlers],
 })
 export class EventsModule {}

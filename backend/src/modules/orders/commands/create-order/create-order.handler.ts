@@ -1,7 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CreateOrderCommand } from './create-order.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventStatus, OrderStatus, PaymentStatus } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { withRetry } from '../../../tickets/utils/optimistic-locking.util';
@@ -18,14 +23,18 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
     });
 
     if (!user || !user.isEmailVerified) {
-      throw new ForbiddenException('Email harus diverifikasi sebelum melakukan checkout');
+      throw new ForbiddenException(
+        'Email harus diverifikasi sebelum melakukan checkout',
+      );
     }
 
-    const ticketTypeIds = dto.items.map(i => i.ticketTypeId);
-    
+    const ticketTypeIds = dto.items.map((i) => i.ticketTypeId);
+
     // Check for duplicate ticketTypeIds in the request
     if (new Set(ticketTypeIds).size !== ticketTypeIds.length) {
-      throw new BadRequestException('Terdapat duplikasi tipe tiket pada pesanan yang sama');
+      throw new BadRequestException(
+        'Terdapat duplikasi tipe tiket pada pesanan yang sama',
+      );
     }
 
     const ticketTypes = await this.prisma.ticketType.findMany({
@@ -38,9 +47,11 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
     }
 
     const eventId = ticketTypes[0].eventId;
-    const isSameEvent = ticketTypes.every(t => t.eventId === eventId);
+    const isSameEvent = ticketTypes.every((t) => t.eventId === eventId);
     if (!isSameEvent) {
-      throw new BadRequestException('Semua tiket harus berasal dari event yang sama');
+      throw new BadRequestException(
+        'Semua tiket harus berasal dari event yang sama',
+      );
     }
 
     const event = ticketTypes[0].event;
@@ -49,7 +60,9 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
     }
 
     if (new Date(event.startDate) <= new Date()) {
-      throw new BadRequestException('Event sudah dimulai, tidak dapat membeli tiket');
+      throw new BadRequestException(
+        'Event sudah dimulai, tidak dapat membeli tiket',
+      );
     }
 
     // Check existing pending order for this event to prevent hoarding
@@ -62,7 +75,9 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
     });
 
     if (existingPendingOrder) {
-      throw new BadRequestException('Anda memiliki pesanan yang belum diselesaikan (PENDING) untuk event ini');
+      throw new BadRequestException(
+        'Anda memiliki pesanan yang belum diselesaikan (PENDING) untuk event ini',
+      );
     }
 
     // Wrap the entire process in a retry loop for optimistic locking
@@ -79,11 +94,15 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
             });
 
             if (!ticketType) {
-              throw new NotFoundException(`Tipe tiket ${item.ticketTypeId} tidak ditemukan`);
+              throw new NotFoundException(
+                `Tipe tiket ${item.ticketTypeId} tidak ditemukan`,
+              );
             }
 
             if (ticketType.stockAvailable < item.qty) {
-              throw new BadRequestException(`Stok tiket ${ticketType.name} tidak mencukupi (Tersisa: ${ticketType.stockAvailable})`);
+              throw new BadRequestException(
+                `Stok tiket ${ticketType.name} tidak mencukupi (Tersisa: ${ticketType.stockAvailable})`,
+              );
             }
 
             // Decrement stock using optimistic locking
@@ -101,7 +120,9 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
             if (updateResult.count === 0) {
               // Lock failure or stock depleted concurrently
-              throw new ConflictException('Gagal mereservasi stok, silahkan coba lagi');
+              throw new ConflictException(
+                'Gagal mereservasi stok, silahkan coba lagi',
+              );
             }
 
             const itemPrice = Number(ticketType.price);
@@ -136,7 +157,7 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
             },
             include: {
               orderItems: {
-                include: { ticketType: true }
+                include: { ticketType: true },
               },
               payment: true,
             },

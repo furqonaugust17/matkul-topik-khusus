@@ -15,18 +15,11 @@ const CommandHandlers = [
   DeleteVenueHandler,
 ];
 
-const QueryHandlers = [
-  GetVenuesHandler,
-  GetVenueByIdHandler,
-];
+const QueryHandlers = [GetVenuesHandler, GetVenueByIdHandler];
 
 @Module({
   imports: [CqrsModule, PrismaModule],
   controllers: [VenuesController],
-  providers: [
-    VenuesService,
-    ...CommandHandlers,
-    ...QueryHandlers,
-  ],
+  providers: [VenuesService, ...CommandHandlers, ...QueryHandlers],
 })
 export class VenuesModule {}
