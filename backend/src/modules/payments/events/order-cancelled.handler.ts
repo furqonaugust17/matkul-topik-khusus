@@ -13,5 +13,6 @@ export class OrderCancelledHandler implements IEventHandler<OrderCancelledEvent>
     this.logger.debug(`OrderCancelledEvent received for order ${event.orderId}. Ready for RabbitMQ integration.`);
     
     await this.rabbitmqProducer.publishOrderCancelled({ orderId: event.orderId, reason: event.reason });
+    await this.rabbitmqProducer.publishUpdateDashboard({ event: 'order.cancelled', orderId: event.orderId });
   }
 }

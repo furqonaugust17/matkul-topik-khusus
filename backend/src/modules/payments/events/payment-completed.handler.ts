@@ -18,5 +18,6 @@ export class PaymentCompletedHandler implements IEventHandler<PaymentCompletedEv
     await this.rabbitmqProducer.publishPaymentCompleted(payload);
     await this.rabbitmqProducer.publishGenerateTicket(payload);
     await this.rabbitmqProducer.publishSendEmail({ ...payload, template: 'payment-success' });
+    await this.rabbitmqProducer.publishUpdateDashboard({ event: 'payment.completed', orderId: event.orderId });
   }
 }

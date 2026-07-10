@@ -2,10 +2,16 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { GetProfileQuery } from './get-profile.query';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException } from '@nestjs/common';
+import { RedisService } from '../../../redis/redis.service';
+
 
 @QueryHandler(GetProfileQuery)
 export class GetProfileHandler implements IQueryHandler<GetProfileQuery> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
 
   private excludePassword(user: any) {
     if (user) {
@@ -18,6 +24,13 @@ export class GetProfileHandler implements IQueryHandler<GetProfileQuery> {
   }
 
   async execute(query: GetProfileQuery) {
+    const cacheKey = `user:profile:${query.userId}`;
+    const cachedProfile = await this.redisService.get(cacheKey);
+
+    if (cachedProfile) {
+      return cachedProfile;
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: query.userId, isDeleted: false },
     });
@@ -26,6 +39,9 @@ export class GetProfileHandler implements IQueryHandler<GetProfileQuery> {
       throw new NotFoundException('User tidak ditemukan');
     }
 
-    return this.excludePassword(user);
+    const result = this.excludePassword(user);
+    await this.redisService.set(cacheKey, result, 5 * 60 * 1000);
+
+    return result;
   }
 }

@@ -4,10 +4,16 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { checkEventOwnership } from '../../utils/ownership.util';
 import { EventStatus, OrderStatus } from '@prisma/client';
+import { RedisService } from '../../../redis/redis.service';
+
 
 @CommandHandler(CancelEventCommand)
 export class CancelEventHandler implements ICommandHandler<CancelEventCommand> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
 
   async execute(command: CancelEventCommand) {
     const { id, userId, userRole } = command;
@@ -33,9 +39,14 @@ export class CancelEventHandler implements ICommandHandler<CancelEventCommand> {
       throw new BadRequestException('Event dengan pesanan yang telah dibayar tidak dapat dibatalkan');
     }
 
-    return this.prisma.event.update({
+    const cancelledEvent = await this.prisma.event.update({
       where: { id },
       data: { status: EventStatus.CANCELLED },
     });
+
+    await this.redisService.del(`event:detail:${id}`);
+    await this.redisService.delByPattern('event:list:*');
+
+    return cancelledEvent;
   }
 }

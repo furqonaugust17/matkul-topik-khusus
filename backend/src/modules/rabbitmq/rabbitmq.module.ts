@@ -2,6 +2,8 @@ import { Global, Module } from '@nestjs/common';
 import { RabbitMQModule as GoLevelUpRabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RabbitMQProducerService } from './rabbitmq-producer.service';
+import { DashboardUpdateConsumer } from './consumers/dashboard-update.consumer';
+
 
 @Global()
 @Module({
@@ -25,7 +27,8 @@ import { RabbitMQProducerService } from './rabbitmq-producer.service';
       }),
     }),
   ],
-  providers: [RabbitMQProducerService],
+  providers: [RabbitMQProducerService, DashboardUpdateConsumer],
   exports: [GoLevelUpRabbitMQModule, RabbitMQProducerService],
+
 })
 export class RabbitmqModule {}

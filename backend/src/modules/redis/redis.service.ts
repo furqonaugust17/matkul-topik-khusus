@@ -1,6 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
+import type { Redis } from 'ioredis';
+
 
 @Injectable()
 export class RedisService {
@@ -50,5 +52,48 @@ export class RedisService {
     // without the native client. For MVP, we will rely on TTL.
     // In production, we'd access the native Redis client to perform a keys/scan deletion.
     console.warn(`invalidateAllRefreshTokens called for user ${userId}. Pattern deletion not implemented in MVP.`);
+  }
+
+  /**
+   * Gets a value from cache
+   */
+  async get<T>(key: string): Promise<T | null> {
+    const value = await this.cacheManager.get<T>(key);
+    return value ?? null;
+  }
+
+  /**
+   * Sets a value in cache
+   * @param ttl in milliseconds
+   */
+  async set(key: string, value: any, ttl?: number): Promise<void> {
+    await this.cacheManager.set(key, value, ttl);
+  }
+
+  /**
+   * Deletes a value from cache
+   */
+  async del(key: string): Promise<void> {
+    await this.cacheManager.del(key);
+  }
+
+  /**
+   * Deletes keys matching a pattern using native Redis client
+   */
+  async delByPattern(pattern: string): Promise<void> {
+    const store = (this.cacheManager as any).store;
+    if (store && store.client) {
+      const redisClient = store.client as Redis;
+      let cursor = '0';
+      do {
+        const [nextCursor, keys] = await redisClient.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+        cursor = nextCursor;
+        if (keys.length > 0) {
+          await redisClient.del(...keys);
+        }
+      } while (cursor !== '0');
+    } else {
+      console.warn('Native Redis client not found on cache store, delByPattern failed.');
+    }
   }
 }

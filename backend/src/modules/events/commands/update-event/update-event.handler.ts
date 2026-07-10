@@ -4,10 +4,16 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { checkEventOwnership } from '../../utils/ownership.util';
 import { EventStatus, OrderStatus } from '@prisma/client';
+import { RedisService } from '../../../redis/redis.service';
+
 
 @CommandHandler(UpdateEventCommand)
 export class UpdateEventHandler implements ICommandHandler<UpdateEventCommand> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
 
   async execute(command: UpdateEventCommand) {
     const { id, dto, userId, userRole } = command;
@@ -37,7 +43,7 @@ export class UpdateEventHandler implements ICommandHandler<UpdateEventCommand> {
       }
     }
 
-    return this.prisma.event.update({
+    const updatedEvent = await this.prisma.event.update({
       where: { id },
       data: {
         title: dto.title,
@@ -49,5 +55,10 @@ export class UpdateEventHandler implements ICommandHandler<UpdateEventCommand> {
         imageUrl: dto.imageUrl,
       },
     });
+
+    await this.redisService.del(`event:detail:${id}`);
+    await this.redisService.delByPattern('event:list:*');
+
+    return updatedEvent;
   }
 }

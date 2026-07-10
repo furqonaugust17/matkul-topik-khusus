@@ -2,12 +2,26 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { SearchEventsQuery } from './search-events.query';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { Prisma, EventStatus } from '@prisma/client';
+import { RedisService } from '../../../redis/redis.service';
+import * as crypto from 'crypto';
+
 
 @QueryHandler(SearchEventsQuery)
 export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
 
   async execute(query: SearchEventsQuery) {
+    const hash = crypto.createHash('md5').update(JSON.stringify(query.dto)).digest('hex');
+    const cacheKey = `event:list:${hash}`;
+
+    const cachedData = await this.redisService.get(cacheKey);
+    if (cachedData) {
+      return cachedData;
+    }
+
     const {
       page = 1,
       limit = 10,
@@ -62,7 +76,7 @@ export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
       this.prisma.event.count({ where }),
     ]);
 
-    return {
+    const result = {
       data: events,
       meta: {
         total,
@@ -71,5 +85,11 @@ export class SearchEventsHandler implements IQueryHandler<SearchEventsQuery> {
         totalPages: Math.ceil(total / limit),
       },
     };
+
+    // Cache with 30s TTL
+    await this.redisService.set(cacheKey, result, 30 * 1000);
+
+    return result;
   }
+
 }

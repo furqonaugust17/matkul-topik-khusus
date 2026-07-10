@@ -4,10 +4,16 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { checkEventOwnership } from '../../utils/ownership.util';
 import { EventStatus } from '@prisma/client';
+import { RedisService } from '../../../redis/redis.service';
+
 
 @CommandHandler(PublishEventCommand)
 export class PublishEventHandler implements ICommandHandler<PublishEventCommand> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
 
   async execute(command: PublishEventCommand) {
     const { id, userId, userRole } = command;
@@ -39,9 +45,14 @@ export class PublishEventHandler implements ICommandHandler<PublishEventCommand>
       throw new BadRequestException('Tanggal mulai event harus di masa depan');
     }
 
-    return this.prisma.event.update({
+    const publishedEvent = await this.prisma.event.update({
       where: { id },
       data: { status: EventStatus.PUBLISHED },
     });
+
+    await this.redisService.del(`event:detail:${id}`);
+    await this.redisService.delByPattern('event:list:*');
+
+    return publishedEvent;
   }
 }

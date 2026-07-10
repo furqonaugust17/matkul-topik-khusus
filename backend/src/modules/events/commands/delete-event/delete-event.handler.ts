@@ -4,10 +4,16 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { checkEventOwnership } from '../../utils/ownership.util';
 import { OrderStatus } from '@prisma/client';
+import { RedisService } from '../../../redis/redis.service';
+
 
 @CommandHandler(DeleteEventCommand)
 export class DeleteEventHandler implements ICommandHandler<DeleteEventCommand> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
 
   async execute(command: DeleteEventCommand) {
     const { id, userId, userRole } = command;
@@ -33,9 +39,14 @@ export class DeleteEventHandler implements ICommandHandler<DeleteEventCommand> {
       throw new BadRequestException('Event dengan pesanan aktif (PENDING/PAID) tidak dapat dihapus');
     }
 
-    return this.prisma.event.update({
+    const deletedEvent = await this.prisma.event.update({
       where: { id },
       data: { isDeleted: true },
     });
+
+    await this.redisService.del(`event:detail:${id}`);
+    await this.redisService.delByPattern('event:list:*');
+
+    return deletedEvent;
   }
 }
