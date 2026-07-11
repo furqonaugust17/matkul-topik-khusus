@@ -15,6 +15,7 @@ export const Sidebar: React.FC = () => {
     { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'SUPER_ADMIN'] },
     { name: 'Users', path: '/admin/users', icon: Users, roles: ['ADMIN', 'SUPER_ADMIN'] },
     { name: 'All Events', path: '/admin/events', icon: Calendar, roles: ['ADMIN', 'SUPER_ADMIN'] },
+    { name: 'All Orders', path: '/admin/orders', icon: Ticket, roles: ['ADMIN', 'SUPER_ADMIN'] },
     { name: 'My Events', path: '/organizer/events', icon: Calendar, roles: ['ORGANIZER'] },
     { name: 'My Orders', path: '/my-orders', icon: Ticket, roles: ['CUSTOMER'] },
     { name: 'My Tickets', path: '/my-tickets', icon: Ticket, roles: ['CUSTOMER'] },

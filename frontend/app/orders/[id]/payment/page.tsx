@@ -59,7 +59,7 @@ export default function PaymentPage() {
         if (prev === null || prev <= 0) {
           clearInterval(timer);
           if (order.status === 'PENDING') {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
+        
             fetchOrder(); // Refetch to get updated status from backend or trigger expiration UI
           }
           return 0;
