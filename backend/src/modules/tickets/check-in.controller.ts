@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   ParseUUIDPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
@@ -30,6 +31,7 @@ export class CheckInController {
   ) {}
 
   @Post('check-in')
+  @HttpCode(200)
   @Auth(Role.SUPER_ADMIN, Role.ADMIN, Role.ORGANIZER)
   @ApiOperation({ summary: 'Check-in a ticket using QR token' })
   @ApiResponse({
@@ -47,6 +49,7 @@ export class CheckInController {
   }
 
   @Post('check-in/validate')
+  @HttpCode(200)
   @Auth(Role.SUPER_ADMIN, Role.ADMIN, Role.ORGANIZER)
   @ApiOperation({
     summary: 'Validate a ticket without checking it in (read-only)',

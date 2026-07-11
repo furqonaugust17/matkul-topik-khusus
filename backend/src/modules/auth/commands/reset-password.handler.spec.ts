@@ -35,7 +35,7 @@ describe('ResetPasswordCommandHandler', () => {
   });
 
   it('should successfully reset password with valid token', async () => {
-    const command = new ResetPasswordCommand({ token: 'valid-token', newPassword: 'new-password' });
+    const command = new ResetPasswordCommand({ token: 'valid-token', newPassword: 'new-password', confirmPassword: 'new-password' });
 
     prisma.user.findFirst.mockResolvedValue({
       id: 'user-1',
@@ -60,14 +60,14 @@ describe('ResetPasswordCommandHandler', () => {
   });
 
   it('should fail if token is not found', async () => {
-    const command = new ResetPasswordCommand({ token: 'invalid-token', newPassword: 'new-password' });
+    const command = new ResetPasswordCommand({ token: 'invalid-token', newPassword: 'new-password', confirmPassword: 'new-password' });
     prisma.user.findFirst.mockResolvedValue(null);
 
     await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
   });
 
   it('should fail if token is expired', async () => {
-    const command = new ResetPasswordCommand({ token: 'expired-token', newPassword: 'new-password' });
+    const command = new ResetPasswordCommand({ token: 'expired-token', newPassword: 'new-password', confirmPassword: 'new-password' });
     prisma.user.findFirst.mockResolvedValue({
       id: 'user-1',
       resetPasswordToken: 'expired-token',

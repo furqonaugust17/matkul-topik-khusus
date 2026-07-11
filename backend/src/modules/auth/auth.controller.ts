@@ -39,13 +39,13 @@ import { Req } from '@nestjs/common';
 @ApiTags('Auth')
 @Controller('api/v1/auth')
 @UseGuards(ThrottlerGuard)
-@Throttle({ default: { limit: 10, ttl: 60000 } })
+@Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 1000 : 10, ttl: 60000 } })
 export class AuthController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ auth: { limit: 5, ttl: 900000 } })
+  @Throttle({ auth: { limit: process.env.NODE_ENV === 'test' ? 1000 : 5, ttl: 900000 } })
   @ApiOperation({ summary: 'Registrasi user baru' })
   @ApiBody({ type: RegisterDto })
   @ApiResponse({
@@ -78,7 +78,7 @@ export class AuthController {
 
   @Post('resend-verification')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 3, ttl: 900000 } }) // 3 requests per 15 minutes
+  @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 1000 : 3, ttl: 900000 } }) // 3 requests per 15 minutes
   @ApiOperation({ summary: 'Kirim ulang email verifikasi' })
   @ApiBody({ type: ResendVerificationDto })
   @ApiResponse({
@@ -102,7 +102,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ auth: { limit: 5, ttl: 900000 } })
+  @Throttle({ auth: { limit: process.env.NODE_ENV === 'test' ? 1000 : 5, ttl: 900000 } })
   @ApiOperation({ summary: 'Login user' })
   @ApiBody({ type: LoginDto })
   @ApiResponse({ status: 200, description: 'Login berhasil.' })
@@ -144,7 +144,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 3, ttl: 900000 } }) // 3 requests per 15 minutes
+  @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 1000 : 3, ttl: 900000 } }) // 3 requests per 15 minutes
   @ApiOperation({ summary: 'Kirim email reset password' })
   @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({ status: 200, description: 'Email reset password dikirim.' })

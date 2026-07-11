@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   ParseUUIDPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { PaymentsService } from './payments.service';
 import { SimulatePaymentDto } from './dto/simulate-payment.dto';
@@ -20,6 +21,7 @@ export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post(':orderId/simulate')
+  @HttpCode(200)
   @Auth(Role.CUSTOMER)
   @ApiOperation({ summary: 'Simulate a payment for an order' })
   @ApiResponse({ status: 200, description: 'Payment simulated successfully' })
@@ -32,6 +34,7 @@ export class PaymentsController {
   }
 
   @Post('webhook/simulate')
+  @HttpCode(200)
   @ApiOperation({
     summary: 'Simulate a webhook callback from a payment gateway',
   })

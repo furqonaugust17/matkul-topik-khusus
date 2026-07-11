@@ -18,6 +18,6 @@ import { RedisService } from './redis.service';
     }),
   ],
   providers: [RedisService],
-  exports: [RedisService],
+  exports: [RedisService, CacheModule],
 })
 export class RedisModule {}

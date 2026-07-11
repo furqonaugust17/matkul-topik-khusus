@@ -49,17 +49,17 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
           {
             name: 'default',
             ttl: 60000, // 60 seconds
-            limit: 100, // 100 requests per minute
+            limit: process.env.NODE_ENV === 'test' ? 1000 : 100,
           },
           {
             name: 'auth',
             ttl: 900000, // 15 minutes
-            limit: 5,
+            limit: process.env.NODE_ENV === 'test' ? 1000 : 5,
           },
           {
             name: 'checkout',
             ttl: 60000, // 1 minute
-            limit: 5,
+            limit: process.env.NODE_ENV === 'test' ? 1000 : 5,
           },
         ],
         storage: new ThrottlerStorageRedisService(

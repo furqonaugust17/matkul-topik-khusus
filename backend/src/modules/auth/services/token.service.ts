@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import * as jwt from 'jsonwebtoken';
 import { ConfigService } from '@nestjs/config';
 import { User, Role } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
@@ -46,13 +47,12 @@ export class TokenService {
       jti,
     };
 
-    const token = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>(
-        'JWT_REFRESH_SECRET',
-        'refresh_secret_123',
-      ),
-      expiresIn: '7d',
-    });
+    const secret = this.configService.get<string>(
+      'JWT_REFRESH_SECRET',
+      'refresh_secret_123',
+    );
+    
+    const token = jwt.sign(payload, secret, { expiresIn: '7d' });
 
     return { token, jti };
   }

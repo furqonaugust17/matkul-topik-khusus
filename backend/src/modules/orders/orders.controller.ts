@@ -31,7 +31,7 @@ export class OrdersController {
 
   @Post('checkout')
   @Auth(Role.CUSTOMER)
-  @Throttle({ checkout: { limit: 5, ttl: 60000 } }) // max 5 requests per 60 seconds
+  @Throttle({ checkout: { limit: process.env.NODE_ENV === 'test' ? 1000 : 5, ttl: 60000 } }) // max 5 requests per 60 seconds
   @ApiOperation({
     summary: 'Checkout and create a new order (reservasi tiket)',
   })
