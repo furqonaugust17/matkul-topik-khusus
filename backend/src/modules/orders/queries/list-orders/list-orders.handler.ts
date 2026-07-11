@@ -56,9 +56,17 @@ export class ListOrdersHandler implements IQueryHandler<ListOrdersQuery> {
             select: { id: true, name: true, email: true },
           },
           payment: {
-            select: { id: true, status: true, method: true, paidAt: true },
-          },
-        },
+            select: {
+              id: true,
+              status: true,
+              method: true,
+              paidAt: true,
+              orderId: true,
+              createdAt: true,
+              updatedAt: true
+            }
+          }
+        }
       }),
       this.prisma.order.count({ where }),
     ]);

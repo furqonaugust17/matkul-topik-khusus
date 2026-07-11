@@ -34,7 +34,17 @@ export class GetOrderHistoryHandler implements IQueryHandler<GetOrderHistoryQuer
               },
             },
           },
-          payment: true,
+          payment: {
+            select: {
+              id: true,
+              status: true,
+              method: true,
+              paidAt: true,
+              orderId: true,
+              createdAt: true,
+              updatedAt: true
+            }
+          },
         },
       }),
       this.prisma.order.count({ where }),

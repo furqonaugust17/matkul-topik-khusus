@@ -159,7 +159,17 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
               orderItems: {
                 include: { ticketType: true },
               },
-              payment: true,
+              payment: {
+                select: {
+                  id: true,
+                  status: true,
+                  method: true,
+                  paidAt: true,
+                  orderId: true,
+                  createdAt: true,
+                  updatedAt: true
+                }
+              },
             },
           });
 
@@ -172,7 +182,7 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
         }
         throw error; // Other errors (BadRequest, NotFound) should abort immediately
       }
-    }, 3);
+    }, 15);
 
     return order;
   }

@@ -55,6 +55,10 @@ export async function withRetry<T>(
       // In case of other errors, we can throw them directly
       throw error;
     }
+    // Add random jitter to prevent thunder herd
+    const delay = Math.floor(Math.random() * 50 * Math.pow(2, attempt));
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    
     attempt++;
   }
   throw new Error('Gagal memproses setelah maksimal percobaan');

@@ -54,7 +54,17 @@ export class GetEventOrdersHandler implements IQueryHandler<GetEventOrdersQuery>
           orderItems: {
             include: { ticketType: true },
           },
-          payment: true,
+          payment: {
+            select: {
+              id: true,
+              status: true,
+              method: true,
+              paidAt: true,
+              orderId: true,
+              createdAt: true,
+              updatedAt: true
+            }
+          },
         },
       }),
       this.prisma.order.count({ where }),

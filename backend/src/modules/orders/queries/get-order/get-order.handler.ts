@@ -22,7 +22,17 @@ export class GetOrderHandler implements IQueryHandler<GetOrderQuery> {
             tickets: true,
           },
         },
-        payment: true,
+        payment: {
+          select: {
+            id: true,
+            status: true,
+            method: true,
+            paidAt: true,
+            orderId: true,
+            createdAt: true,
+            updatedAt: true
+          }
+        },
         user: {
           select: { id: true, name: true, email: true },
         },

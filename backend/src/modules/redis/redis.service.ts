@@ -67,8 +67,13 @@ export class RedisService {
    * Gets a value from cache
    */
   async get<T>(key: string): Promise<T | null> {
-    const value = await this.cacheManager.get<T>(key);
-    return value ?? null;
+    try {
+      const value = await this.cacheManager.get<T>(key);
+      return value ?? null;
+    } catch (error) {
+      console.error(`Redis get error for key ${key}:`, error.message);
+      return null;
+    }
   }
 
   /**
@@ -76,14 +81,22 @@ export class RedisService {
    * @param ttl in milliseconds
    */
   async set(key: string, value: any, ttl?: number): Promise<void> {
-    await this.cacheManager.set(key, value, ttl);
+    try {
+      await this.cacheManager.set(key, value, ttl);
+    } catch (error) {
+      console.error(`Redis set error for key ${key}:`, error.message);
+    }
   }
 
   /**
    * Deletes a value from cache
    */
   async del(key: string): Promise<void> {
-    await this.cacheManager.del(key);
+    try {
+      await this.cacheManager.del(key);
+    } catch (error) {
+      console.error(`Redis del error for key ${key}:`, error.message);
+    }
   }
 
   /**
