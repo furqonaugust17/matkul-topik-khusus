@@ -10,7 +10,7 @@
 
 #### 3.1 Halaman Event List (Home / Browse)
 
-- [ ] Buat halaman `/events` (atau jadikan sebagai homepage):
+- [x] Buat halaman `/events` (atau jadikan sebagai homepage):
   - Fetch dari `GET /api/v1/events`
   - Tampilkan grid/list event cards:
     - Event image (atau placeholder)
@@ -21,12 +21,12 @@
   - **Filter**: by category (dropdown/pills), date range
   - **Sort**: by date, by name
   - **Pagination** (atau infinite scroll)
-- [ ] Responsive: grid 3 kolom desktop, 2 tablet, 1 mobile
-- [ ] Empty state jika tidak ada event
+- [x] Responsive: grid 3 kolom desktop, 2 tablet, 1 mobile
+- [x] Empty state jika tidak ada event
 
 #### 3.2 Halaman Event Detail
 
-- [ ] Buat halaman `/events/[id]`:
+- [x] Buat halaman `/events/[id]`:
   - Fetch dari `GET /api/v1/events/:id`
   - Tampilkan:
     - Event image (banner)
@@ -45,7 +45,7 @@
 
 #### 3.3 Halaman Checkout
 
-- [ ] Buat halaman `/checkout`:
+- [x] Buat halaman `/checkout`:
   - Terima data dari halaman event detail (via state/context/query)
   - Tampilkan ringkasan order:
     - Event info
@@ -54,11 +54,11 @@
   - Tombol "Bayar Sekarang"
   - Submit ke `POST /api/v1/orders/checkout`
   - Setelah sukses: redirect ke halaman payment
-- [ ] Guard: harus login dan email verified
+- [x] Guard: harus login dan email verified
 
 #### 3.4 Halaman Payment
 
-- [ ] Buat halaman `/orders/[orderId]/payment`:
+- [x] Buat halaman `/orders/[orderId]/payment`:
   - Fetch order detail dari `GET /api/v1/orders/:id`
   - Tampilkan:
     - Detail order
@@ -71,7 +71,7 @@
 
 #### 3.5 Halaman Order Success
 
-- [ ] Buat halaman `/orders/[orderId]/success`:
+- [x] Buat halaman `/orders/[orderId]/success`:
   - Tampilkan pesan "Pembayaran Berhasil!"
   - Detail order
   - Link ke "Lihat Tiket Saya"
@@ -79,7 +79,7 @@
 
 #### 3.6 Halaman My Orders
 
-- [ ] Buat halaman `/my-orders`:
+- [x] Buat halaman `/my-orders`:
   - Fetch dari `GET /api/v1/orders/my-orders`
   - Tampilkan list order:
     - Order ID, tanggal, event name
@@ -91,7 +91,7 @@
 
 #### 3.7 Halaman My Tickets
 
-- [ ] Buat halaman `/my-tickets`:
+- [x] Buat halaman `/my-tickets`:
   - Fetch dari `GET /api/v1/tickets/my-tickets`
   - Tampilkan list tiket:
     - Event name, date
@@ -107,11 +107,11 @@
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] User bisa browse dan search event
-- [ ] User bisa melihat detail event dan memilih tiket
-- [ ] Checkout berfungsi dan membuat order
-- [ ] Countdown timer pembayaran berjalan
-- [ ] Simulasi pembayaran mengubah status order
-- [ ] User bisa melihat riwayat order dan tiket
-- [ ] QR code tiket bisa ditampilkan
-- [ ] Semua halaman responsive
+- [x] User bisa browse dan search event
+- [x] User bisa melihat detail event dan memilih tiket
+- [x] Checkout berfungsi dan membuat order
+- [x] Countdown timer pembayaran berjalan
+- [x] Simulasi pembayaran mengubah status order
+- [x] User bisa melihat riwayat order dan tiket
+- [x] QR code tiket bisa ditampilkan
+- [x] Semua halaman responsive
