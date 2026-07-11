@@ -22,7 +22,7 @@ import { CheckInTicketCommand } from './commands/check-in-ticket/check-in-ticket
 import { ValidateTicketQuery } from './queries/validate-ticket/validate-ticket.query';
 import { GetCheckInStatsQuery } from './queries/get-check-in-stats/get-check-in-stats.query';
 
-@ApiTags('Ticket Check-in')
+@ApiTags('Check-in')
 @Controller('api/v1')
 export class CheckInController {
   constructor(

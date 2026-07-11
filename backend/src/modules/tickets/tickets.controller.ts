@@ -21,7 +21,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 
-@ApiTags('Ticket Types')
+@ApiTags('Tickets')
 @Controller('api/v1/events/:eventId/ticket-types')
 export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}
