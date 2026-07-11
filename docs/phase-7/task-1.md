@@ -10,10 +10,10 @@
 
 #### 1.1 Setup Testing Environment
 
-- [ ] Pastikan Jest sudah terkonfigurasi di NestJS project
-- [ ] Buat file `jest.config.ts` jika belum ada
-- [ ] Buat test database (atau gunakan SQLite in-memory untuk unit test)
-- [ ] Buat test utilities:
+- [x] Pastikan Jest sudah terkonfigurasi di NestJS project
+- [x] Buat file `jest.config.ts` jika belum ada
+- [x] Buat test database (atau gunakan SQLite in-memory untuk unit test)
+- [x] Buat test utilities:
   - Mock `PrismaService`
   - Mock `RedisService`
   - Mock `RabbitMQProducerService`
@@ -21,99 +21,99 @@
 
 #### 1.2 Unit Test — Auth Module
 
-- [ ] Test `RegisterCommandHandler`:
-  - [ ] Sukses registrasi dengan data valid
-  - [ ] Gagal jika email sudah terdaftar (ConflictException)
-  - [ ] Password di-hash dengan benar (bukan plaintext)
-  - [ ] Email verification token di-generate
-- [ ] Test `LoginCommandHandler`:
-  - [ ] Sukses login dengan kredensial yang benar
-  - [ ] Gagal jika email tidak ditemukan
-  - [ ] Gagal jika password salah
-  - [ ] Gagal jika email belum verified
-  - [ ] Access token dan refresh token di-generate
-- [ ] Test `RefreshTokenCommandHandler`:
-  - [ ] Sukses refresh dengan token valid
-  - [ ] Gagal jika token expired/invalid
-  - [ ] Token lama di-invalidate (rotation)
-- [ ] Test `ResetPasswordCommandHandler`:
-  - [ ] Sukses reset dengan token valid
-  - [ ] Gagal jika token expired
-  - [ ] Gagal jika token tidak ditemukan
-  - [ ] Password baru di-hash
+- [x] Test `RegisterCommandHandler`:
+  - [x] Sukses registrasi dengan data valid
+  - [x] Gagal jika email sudah terdaftar (ConflictException)
+  - [x] Password di-hash dengan benar (bukan plaintext)
+  - [x] Email verification token di-generate
+- [x] Test `LoginCommandHandler`:
+  - [x] Sukses login dengan kredensial yang benar
+  - [x] Gagal jika email tidak ditemukan
+  - [x] Gagal jika password salah
+  - [x] Gagal jika email belum verified
+  - [x] Access token dan refresh token di-generate
+- [x] Test `RefreshTokenCommandHandler`:
+  - [x] Sukses refresh dengan token valid
+  - [x] Gagal jika token expired/invalid
+  - [x] Token lama di-invalidate (rotation)
+- [x] Test `ResetPasswordCommandHandler`:
+  - [x] Sukses reset dengan token valid
+  - [x] Gagal jika token expired
+  - [x] Gagal jika token tidak ditemukan
+  - [x] Password baru di-hash
 
 #### 1.3 Unit Test — Event Module
 
-- [ ] Test `CreateEventHandler`:
-  - [ ] Sukses buat event dengan data valid
-  - [ ] Gagal jika category tidak ditemukan
-  - [ ] Gagal jika venue tidak ditemukan
-  - [ ] OrganizerId di-set dari user yang login
-- [ ] Test `PublishEventHandler`:
-  - [ ] Sukses publish dari status DRAFT
-  - [ ] Gagal jika status bukan DRAFT
-  - [ ] Gagal jika tidak ada ticket type
-  - [ ] Gagal jika bukan owner (Organizer)
-- [ ] Test `DeleteEventHandler`:
-  - [ ] Sukses soft delete
-  - [ ] Gagal jika ada order aktif
+- [x] Test `CreateEventHandler`:
+  - [x] Sukses buat event dengan data valid
+  - [x] Gagal jika category tidak ditemukan
+  - [x] Gagal jika venue tidak ditemukan
+  - [x] OrganizerId di-set dari user yang login
+- [x] Test `PublishEventHandler`:
+  - [x] Sukses publish dari status DRAFT
+  - [x] Gagal jika status bukan DRAFT
+  - [x] Gagal jika tidak ada ticket type
+  - [x] Gagal jika bukan owner (Organizer)
+- [x] Test `DeleteEventHandler`:
+  - [x] Sukses soft delete
+  - [x] Gagal jika ada order aktif
 
 #### 1.4 Unit Test — Stock Reservation Logic (KRITIKAL)
 
-- [ ] Test `decrementStockWithOptimisticLock`:
-  - [ ] Sukses kurangi stock jika cukup dan version cocok
-  - [ ] Gagal (return null) jika stock tidak cukup
-  - [ ] Gagal (return null) jika version tidak cocok (conflict)
-  - [ ] Stock tidak pernah jadi negatif
-- [ ] Test `incrementStock`:
-  - [ ] Sukses kembalikan stock
-  - [ ] Version bertambah setelah stock dikembalikan
+- [x] Test `decrementStockWithOptimisticLock`:
+  - [x] Sukses kurangi stock jika cukup dan version cocok
+  - [x] Gagal (return null) jika stock tidak cukup
+  - [x] Gagal (return null) jika version tidak cocok (conflict)
+  - [x] Stock tidak pernah jadi negatif
+- [x] Test `incrementStock`:
+  - [x] Sukses kembalikan stock
+  - [x] Version bertambah setelah stock dikembalikan
 
 #### 1.5 Unit Test — Order Module
 
-- [ ] Test `CreateOrderHandler` (checkout):
-  - [ ] Sukses buat order dan reservasi stock
-  - [ ] Gagal jika user belum verify email
-  - [ ] Gagal jika ticket type dari event berbeda
-  - [ ] Gagal jika event belum PUBLISHED
-  - [ ] Gagal jika stock tidak cukup
-  - [ ] `expiresAt` di-set 15 menit dari sekarang
-  - [ ] Payment record otomatis dibuat
-- [ ] Test `CancelOrderHandler`:
-  - [ ] Sukses cancel dan kembalikan stock
-  - [ ] Gagal jika order bukan milik user
-  - [ ] Gagal jika status bukan PENDING
+- [x] Test `CreateOrderHandler` (checkout):
+  - [x] Sukses buat order dan reservasi stock
+  - [x] Gagal jika user belum verify email
+  - [x] Gagal jika ticket type dari event berbeda
+  - [x] Gagal jika event belum PUBLISHED
+  - [x] Gagal jika stock tidak cukup
+  - [x] `expiresAt` di-set 15 menit dari sekarang
+  - [x] Payment record otomatis dibuat
+- [x] Test `CancelOrderHandler`:
+  - [x] Sukses cancel dan kembalikan stock
+  - [x] Gagal jika order bukan milik user
+  - [x] Gagal jika status bukan PENDING
 
 #### 1.6 Unit Test — Payment Module
 
-- [ ] Test `SimulatePaymentHandler`:
-  - [ ] Sukses bayar → order status jadi PAID
-  - [ ] Gagal bayar → order status jadi CANCELLED, stock dikembalikan
-  - [ ] Idempotent: request duplikat tidak memproses ulang
-  - [ ] Gagal jika order sudah expired
+- [x] Test `SimulatePaymentHandler`:
+  - [x] Sukses bayar → order status jadi PAID
+  - [x] Gagal bayar → order status jadi CANCELLED, stock dikembalikan
+  - [x] Idempotent: request duplikat tidak memproses ulang
+  - [x] Gagal jika order sudah expired
 
 #### 1.7 Unit Test — Check-in Module
 
-- [ ] Test `CheckInTicketHandler`:
-  - [ ] Sukses check-in tiket ISSUED → USED
-  - [ ] Return ALREADY_USED jika tiket sudah USED
-  - [ ] Return INVALID jika token tidak valid
-  - [ ] Ownership check: organizer hanya bisa check-in event miliknya
+- [x] Test `CheckInTicketHandler`:
+  - [x] Sukses check-in tiket ISSUED → USED
+  - [x] Return ALREADY_USED jika tiket sudah USED
+  - [x] Return INVALID jika token tidak valid
+  - [x] Ownership check: organizer hanya bisa check-in event miliknya
 
 #### 1.8 Unit Test — QR Token
 
-- [ ] Test `QrTokenService`:
-  - [ ] `signTicketToken` menghasilkan token yang bisa di-verify
-  - [ ] `verifyTicketToken` return payload yang benar
-  - [ ] Token dengan secret yang salah → return null
-  - [ ] Token expired → return null
+- [x] Test `QrTokenService`:
+  - [x] `signTicketToken` menghasilkan token yang bisa di-verify
+  - [x] `verifyTicketToken` return payload yang benar
+  - [x] Token dengan secret yang salah → return null
+  - [x] Token expired → return null
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Semua unit test hijau (passing)
-- [ ] Coverage minimal 80% pada business logic kritikal
-- [ ] Stock reservation logic 100% tercakup unit test
-- [ ] Test bisa dijalankan dengan `npm test`
-- [ ] Test tidak bergantung pada service external (database, redis, rabbitmq di-mock)
+- [x] Semua unit test hijau (passing)
+- [x] Coverage minimal 80% pada business logic kritikal
+- [x] Stock reservation logic 100% tercakup unit test
+- [x] Test bisa dijalankan dengan `npm test`
+- [x] Test tidak bergantung pada service external (database, redis, rabbitmq di-mock)
