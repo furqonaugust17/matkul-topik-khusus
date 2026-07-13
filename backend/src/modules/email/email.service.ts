@@ -14,6 +14,7 @@ export class EmailService {
         'sandbox.smtp.mailtrap.io',
       ),
       port: this.configService.get<number>('SMTP_PORT', 2525),
+      secure: this.configService.get<string>('SMTP_SECURE') === 'true', // true for 465, false for other ports
       auth: {
         user: this.configService.get<string>('SMTP_USER', ''),
         pass: this.configService.get<string>('SMTP_PASS', ''),

@@ -9,7 +9,7 @@ export class GetMyEventsHandler implements IQueryHandler<GetMyEventsQuery> {
 
   async execute(query: GetMyEventsQuery) {
     const { dto, userId } = query;
-    const { page = 1, limit = 10, status } = dto;
+    const { page = 1, limit = 10, status, search } = dto;
     const skip = (page - 1) * limit;
     const take = limit;
 
@@ -17,6 +17,10 @@ export class GetMyEventsHandler implements IQueryHandler<GetMyEventsQuery> {
       organizerId: userId,
       isDeleted: false,
     };
+
+    if (search) {
+      where.title = { contains: search, mode: 'insensitive' };
+    }
 
     if (status) {
       where.status = status;

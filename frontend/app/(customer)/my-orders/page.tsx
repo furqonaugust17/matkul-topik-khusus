@@ -11,6 +11,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { useToast } from '../../components/ui/ToastProvider';
 import { apiClient } from '../../lib/apiClient';
+import { Pagination } from '../../components/ui/Pagination';
 
 interface Order {
   id: number;
@@ -26,25 +27,29 @@ interface Order {
 export default function MyOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const { showToast } = useToast();
 
-
-  async function fetchOrders() {
-    try {
-      const res = await apiClient.get('/api/v1/orders/my-orders');
-      setOrders(res.data.data);
-    } catch {
-      showToast('Gagal memuat daftar pesanan', 'error');
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    async function fetchOrders() {
+      setIsLoading(true);
+      try {
+        const res = await apiClient.get(`/api/v1/orders/my-orders?page=${page}&limit=10`);
+        setOrders(res.data.data.data || res.data.data || []);
+        if (res.data.data?.meta?.totalPages) {
+          setTotalPages(res.data.data.meta.totalPages);
+        }
+      } catch {
+        showToast('Gagal memuat riwayat pesanan', 'error');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(price);
@@ -119,6 +124,14 @@ export default function MyOrdersPage() {
                 </Card>
               ))}
             </div>
+          )}
+
+          {!isLoading && orders.length > 0 && (
+            <Pagination 
+              currentPage={page} 
+              totalPages={totalPages} 
+              onPageChange={setPage} 
+            />
           )}
         </div>
       </MainLayout>

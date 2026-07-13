@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MainLayout } from '../../components/layouts/MainLayout';
+import { DashboardLayout } from '../../components/layouts/DashboardLayout';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/ToastProvider';
 import { apiClient } from '../../lib/apiClient';
 import { Eye, Trash, BarChart2 } from 'lucide-react';
+import { Pagination } from '../../components/ui/Pagination';
 
 interface EventData {
   id: string;
@@ -27,14 +28,35 @@ interface EventData {
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<EventData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // Reset page on new search
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   async function fetchEvents() {
     setIsLoading(true);
     try {
-      // For now, this lists published events based on the backend API.
-      const res = await apiClient.get('/api/v1/events');
-      setEvents(res.data.data.data || []);
+      const queryParams = new URLSearchParams({
+        page: page.toString(),
+        limit: '10',
+        ...(debouncedSearch && { search: debouncedSearch })
+      });
+      const res = await apiClient.get(`/api/v1/events/admin/list?${queryParams.toString()}`);
+      setEvents(res.data.data.data || res.data.data || []);
+      if (res.data.data?.meta?.totalPages) {
+        setTotalPages(res.data.data.meta.totalPages);
+      } else {
+        setTotalPages(1);
+      }
     } catch {
       showToast('Gagal memuat daftar event', 'error');
     } finally {
@@ -46,12 +68,21 @@ export default function AdminEventsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page, debouncedSearch]);
 
   const formatDate = (isoStr: string) => {
     return new Date(isoStr).toLocaleDateString('id-ID', {
       day: 'numeric', month: 'short', year: 'numeric',
     });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'PUBLISHED': return <Badge variant="success">Published</Badge>;
+      case 'DRAFT': return <Badge variant="secondary">Draft</Badge>;
+      case 'CANCELLED': return <Badge variant="danger">Cancelled</Badge>;
+      default: return <Badge>{status}</Badge>;
+    }
   };
 
   const handleAction = async (id: string, action: 'cancel' | 'delete') => {
@@ -71,12 +102,26 @@ export default function AdminEventsPage() {
 
   return (
     <ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']}>
-      <MainLayout>
+      <DashboardLayout>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)' }}>
-              Manage Events
-            </h1>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Manage Events</h1>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                placeholder="Cari event (judul)..." 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ 
+                  padding: '0.5rem 1rem', 
+                  borderRadius: 'var(--radius-md)', 
+                  border: '1px solid var(--border-color)', 
+                  backgroundColor: 'var(--bg-surface)', 
+                  color: 'var(--text-main)',
+                  minWidth: '250px'
+                }}
+              />
+            </div>
           </div>
 
           {isLoading ? (
@@ -100,7 +145,7 @@ export default function AdminEventsPage() {
                         <p style={{ fontWeight: 600, color: 'var(--text-main)' }}>{event.title}</p>
                       </td>
                       <td style={{ padding: '1rem', color: 'var(--text-main)' }}>{event.organizer?.name}</td>
-                      <td style={{ padding: '1rem' }}><Badge variant="success">Published</Badge></td>
+                      <td style={{ padding: '1rem' }}>{getStatusBadge(event.status)}</td>
                       <td style={{ padding: '1rem', color: 'var(--text-main)' }}>
                         {formatDate(event.startDate)} - {formatDate(event.endDate)}
                       </td>
@@ -137,8 +182,16 @@ export default function AdminEventsPage() {
               </table>
             </Card>
           )}
+
+          {!isLoading && events.length > 0 && (
+            <Pagination 
+              currentPage={page} 
+              totalPages={totalPages} 
+              onPageChange={setPage} 
+            />
+          )}
         </div>
-      </MainLayout>
+      </DashboardLayout>
     </ProtectedRoute>
   );
 }

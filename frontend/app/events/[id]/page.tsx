@@ -27,7 +27,7 @@ interface EventDetail {
   description: string;
   startDate: string;
   endDate: string;
-  venueName: string;
+  venue: { name: string; address: string; };
   category: { name: string };
   organizer: { name: string };
   ticketTypes: TicketType[];
@@ -182,7 +182,7 @@ export default function EventDetailPage() {
                 <MapPin className={styles.icon} />
                 <div>
                   <p className={styles.detailLabel}>Lokasi</p>
-                  <p className={styles.detailValue}>{event.venueName}</p>
+                  <p className={styles.detailValue}>{event.venue?.name}</p>
                 </div>
               </div>
             </div>

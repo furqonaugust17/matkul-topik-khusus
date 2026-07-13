@@ -10,10 +10,14 @@ import {
 import { EventStatus, OrderStatus, PaymentStatus } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { withRetry } from '../../../tickets/utils/optimistic-locking.util';
+import { RabbitMQProducerService } from '../../../rabbitmq/rabbitmq-producer.service';
 
 @CommandHandler(CreateOrderCommand)
 export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
+  ) {}
 
   async execute(command: CreateOrderCommand) {
     const { dto, userId } = command;
@@ -183,6 +187,23 @@ export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
         throw error; // Other errors (BadRequest, NotFound) should abort immediately
       }
     }, 15);
+
+    if (!order) {
+      throw new ConflictException('Gagal membuat pesanan, silahkan coba lagi');
+    }
+
+    await this.rabbitmqProducer.publishOrderCreated({ orderId: order.id });
+    
+    await this.rabbitmqProducer.publishSendEmail({
+      type: 'ORDER_CONFIRMATION',
+      to: user.email,
+      userId: user.id,
+      data: {
+        name: user.name,
+        orderId: order.id,
+        totalAmount: order.totalAmount.toNumber(),
+      },
+    });
 
     return order;
   }

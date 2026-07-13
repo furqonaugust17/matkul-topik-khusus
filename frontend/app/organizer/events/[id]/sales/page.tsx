@@ -28,6 +28,9 @@ interface TicketTypeSales {
   stockSold: number;
   stockAvailable: number;
   revenue: number;
+  checkedInCount: number;
+  notCheckedInCount: number;
+  forfeitedCount: number;
 }
 
 interface EventSales {
@@ -183,6 +186,9 @@ export default function SalesReportPage() {
                       <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Price</th>
                       <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Sold / Total</th>
                       <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Available</th>
+                      <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Checked In</th>
+                      <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Belum Check In</th>
+                      <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Hangus</th>
                       <th style={{ padding: '1rem', color: 'var(--text-muted)' }}>Revenue</th>
                     </tr>
                   </thead>
@@ -193,12 +199,15 @@ export default function SalesReportPage() {
                         <td style={{ padding: '1rem', color: 'var(--text-main)' }}>{formatPrice(tt.price)}</td>
                         <td style={{ padding: '1rem', color: 'var(--text-main)' }}>{tt.stockSold} / {tt.stockTotal}</td>
                         <td style={{ padding: '1rem', color: 'var(--text-main)' }}>{tt.stockAvailable}</td>
+                        <td style={{ padding: '1rem', color: 'var(--success)', fontWeight: 600 }}>{tt.checkedInCount}</td>
+                        <td style={{ padding: '1rem', color: 'var(--warning)', fontWeight: 600 }}>{tt.notCheckedInCount}</td>
+                        <td style={{ padding: '1rem', color: 'var(--danger)', fontWeight: 600 }}>{tt.forfeitedCount}</td>
                         <td style={{ padding: '1rem', color: 'var(--primary)', fontWeight: 600 }}>{formatPrice(tt.revenue)}</td>
                       </tr>
                     ))}
                     {salesData.ticketTypes.length === 0 && (
                       <tr>
-                        <td colSpan={5} style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)' }}>Belum ada data tiket</td>
+                        <td colSpan={8} style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)' }}>Belum ada data tiket</td>
                       </tr>
                     )}
                   </tbody>

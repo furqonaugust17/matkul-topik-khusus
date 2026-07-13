@@ -52,8 +52,13 @@ export class GenerateTicketConsumer extends BaseConsumer {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: {
+        user: true,
         orderItems: {
-          include: { ticketType: true },
+          include: { 
+            ticketType: {
+              include: { event: true }
+            } 
+          },
         },
       },
     });
@@ -101,8 +106,19 @@ export class GenerateTicketConsumer extends BaseConsumer {
         `Generated ${ticketsToCreate.length} tickets for order ${orderId}`,
       );
 
-      // Optionally trigger email.send after tickets are generated if we want to ensure tickets exist first
-      // But PaymentCompletedEvent already published email.send. So it's fine.
+      // Trigger email.send after tickets are generated
+      const eventTitle = order.orderItems[0]?.ticketType?.event?.title || 'EventHub';
+      await this.rabbitmqProducer.publishSendEmail({
+        type: 'TICKET_ISSUED',
+        to: order.user.email,
+        userId: order.user.id,
+        data: {
+          name: order.user.name,
+          orderId: order.id,
+          eventTitle: eventTitle,
+        },
+      });
+      this.logger.log(`Triggered TICKET_ISSUED email for order ${orderId}`);
     }
   }
 }

@@ -18,6 +18,10 @@ export class ListOrdersDto {
   @Min(1)
   page?: number = 1;
 
+  @ApiPropertyOptional({ description: 'Search query (Order ID, User Name, User Email)' })
+  @IsOptional()
+  search?: string;
+
   @ApiPropertyOptional({ description: 'Number of items per page', default: 10 })
   @IsOptional()
   @Type(() => Number)

@@ -134,6 +134,7 @@ export class DashboardService {
           include: {
             orderItems: {
               where: { order: { status: OrderStatus.PAID } },
+              include: { tickets: true },
             },
           },
         },
@@ -150,16 +151,32 @@ export class DashboardService {
 
     // To count unique orders, we use a Set
     const orderIds = new Set<string>();
+    const isEventEnded = new Date() > new Date(event.endDate);
 
     const ticketTypes = event.ticketTypes.map((tt) => {
-      const stockSold = tt.orderItems.reduce((acc, item) => {
-        orderIds.add(item.orderId);
-        return acc + item.qty;
-      }, 0);
+      let stockSold = 0;
+      let revenue = 0;
+      let checkedInCount = 0;
+      let notCheckedInCount = 0;
+      let forfeitedCount = 0;
 
-      const revenue = tt.orderItems.reduce((acc, item) => {
-        return acc + item.qty * Number(item.price);
-      }, 0);
+      tt.orderItems.forEach((item) => {
+        orderIds.add(item.orderId);
+        stockSold += item.qty;
+        revenue += item.qty * Number(item.price);
+
+        item.tickets.forEach(ticket => {
+          if (ticket.status === 'USED') {
+            checkedInCount++;
+          } else if (ticket.status === 'ISSUED') {
+            if (isEventEnded) {
+              forfeitedCount++;
+            } else {
+              notCheckedInCount++;
+            }
+          }
+        });
+      });
 
       totalRevenue += revenue;
       totalTicketsSold += stockSold;
@@ -171,6 +188,9 @@ export class DashboardService {
         stockSold,
         stockAvailable: tt.stockAvailable,
         revenue,
+        checkedInCount,
+        notCheckedInCount,
+        forfeitedCount,
       };
     });
 

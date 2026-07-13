@@ -1,4 +1,4 @@
-import { CommandHandler, ICommandHandler, EventBus } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { SimulatePaymentCommand } from './simulate-payment.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import {
@@ -7,15 +7,14 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { OrderStatus, PaymentStatus } from '@prisma/client';
-import { PaymentCompletedEvent } from '../../events/payment-completed.event';
-import { OrderCancelledEvent } from '../../events/order-cancelled.event';
 import { PaymentSimulationStatus } from '../../dto/simulate-payment.dto';
+import { RabbitMQProducerService } from '../../../rabbitmq/rabbitmq-producer.service';
 
 @CommandHandler(SimulatePaymentCommand)
 export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCommand> {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly eventBus: EventBus,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
   ) {}
 
   async execute(command: SimulatePaymentCommand) {
@@ -115,13 +114,12 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
 
     // Publish event
     if (dto.status === PaymentSimulationStatus.SUCCESS) {
-      this.eventBus.publish(
-        new PaymentCompletedEvent(orderId, payment.id, userId),
-      );
+      await this.rabbitmqProducer.publishGenerateTicket({
+        orderId: orderId,
+        userId: userId,
+      });
     } else {
-      this.eventBus.publish(
-        new OrderCancelledEvent(orderId, 'Payment Failed Simulation'),
-      );
+      // OrderCancelledEvent handling could be placed here if needed, but for now we skip or log it
     }
 
     return {

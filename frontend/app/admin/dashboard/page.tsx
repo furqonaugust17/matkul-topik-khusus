@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { MainLayout } from '../../components/layouts/MainLayout';
+import { DashboardLayout } from '../../components/layouts/DashboardLayout';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { Card } from '../../components/ui/Card';
 import { Spinner } from '../../components/ui/Spinner';
@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
 
   return (
     <ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']}>
-      <MainLayout>
+      <DashboardLayout>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
           <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '2rem' }}>
             Admin Dashboard Overview
@@ -149,7 +149,7 @@ export default function AdminDashboardPage() {
             <p>Data tidak ditemukan.</p>
           )}
         </div>
-      </MainLayout>
+      </DashboardLayout>
     </ProtectedRoute>
   );
 }

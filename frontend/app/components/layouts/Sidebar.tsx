@@ -56,10 +56,17 @@ export const Sidebar: React.FC = () => {
             <p className={styles.userRole}>{user?.role}</p>
           </div>
         </div>
-        <button className={styles.logoutBtn} onClick={logout}>
-          <LogOut size={18} />
-          <span>Logout</span>
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
+          <Link href="/" style={{ textDecoration: 'none' }}>
+            <button className={styles.logoutBtn} style={{ backgroundColor: 'transparent', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}>
+              <span>Back to Home</span>
+            </button>
+          </Link>
+          <button className={styles.logoutBtn} onClick={logout}>
+            <LogOut size={18} />
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

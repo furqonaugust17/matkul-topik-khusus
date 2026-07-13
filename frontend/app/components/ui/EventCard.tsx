@@ -6,7 +6,7 @@ import { Card } from './Card';
 import styles from './EventCard.module.css';
 
 interface EventCardProps {
-  id: number;
+  id: string;
   title: string;
   category: string;
   startDate: string;

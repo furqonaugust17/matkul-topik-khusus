@@ -64,6 +64,17 @@ export class EventsController {
     return this.eventsService.getMyEvents(query, userId);
   }
 
+  @Get('admin/list')
+  @Auth(Role.SUPER_ADMIN, Role.ADMIN)
+  @ApiOperation({ summary: 'Get all events for admin' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns paginated list of all events',
+  })
+  findAdminEvents(@Query() query: SearchEventsDto) {
+    return this.eventsService.getAdminEvents(query);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get event details (public)' })
   @ApiResponse({ status: 200, description: 'Returns event details' })

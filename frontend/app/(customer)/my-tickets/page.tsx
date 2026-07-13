@@ -13,6 +13,7 @@ import { useToast } from '../../components/ui/ToastProvider';
 import { apiClient } from '../../lib/apiClient';
 import { QRCodeSVG } from 'qrcode.react';
 import { Calendar, Ticket as TicketIcon } from 'lucide-react';
+import { Pagination } from '../../components/ui/Pagination';
 
 interface Ticket {
   id: string;
@@ -28,14 +29,20 @@ interface Ticket {
 export default function MyTicketsPage() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const { showToast } = useToast();
 
 
   async function fetchTickets() {
+    setIsLoading(true);
     try {
-      const res = await apiClient.get('/api/v1/tickets/my-tickets');
-      setTickets(res.data.data.data || []);
+      const res = await apiClient.get(`/api/v1/tickets/my-tickets?page=${page}&limit=10`);
+      setTickets(res.data.data.data || res.data.data || []);
+      if (res.data.data?.meta?.totalPages) {
+        setTotalPages(res.data.data.meta.totalPages);
+      }
     } catch {
       showToast('Gagal memuat daftar tiket', 'error');
     } finally {
@@ -47,7 +54,7 @@ export default function MyTicketsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTickets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page]);
 
   const formatDate = (isoStr: string) => {
     return new Date(isoStr).toLocaleDateString('id-ID', {
@@ -108,6 +115,14 @@ export default function MyTicketsPage() {
             </div>
           )}
         </div>
+
+        {!isLoading && tickets.length > 0 && (
+          <Pagination 
+            currentPage={page} 
+            totalPages={totalPages} 
+            onPageChange={setPage} 
+          />
+        )}
 
         {/* QR Code Modal */}
         <Modal 

@@ -1,17 +1,17 @@
-import { CommandHandler, ICommandHandler, EventBus } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { SimulateWebhookCommand } from './simulate-webhook.command';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { OrderStatus, PaymentStatus } from '@prisma/client';
 import { PaymentCompletedEvent } from '../../events/payment-completed.event';
-import { OrderCancelledEvent } from '../../events/order-cancelled.event';
 import { PaymentSimulationStatus } from '../../dto/simulate-payment.dto';
+import { RabbitMQProducerService } from '../../../rabbitmq/rabbitmq-producer.service';
 
 @CommandHandler(SimulateWebhookCommand)
 export class SimulateWebhookHandler implements ICommandHandler<SimulateWebhookCommand> {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly eventBus: EventBus,
+    private readonly rabbitmqProducer: RabbitMQProducerService,
   ) {}
 
   async execute(command: SimulateWebhookCommand) {
@@ -97,14 +97,14 @@ export class SimulateWebhookHandler implements ICommandHandler<SimulateWebhookCo
       return finalPayment;
     });
 
+    // Publish event
     if (status === PaymentSimulationStatus.SUCCESS) {
-      this.eventBus.publish(
-        new PaymentCompletedEvent(orderId, payment.id, order.userId),
-      );
+      await this.rabbitmqProducer.publishGenerateTicket({
+        orderId: orderId,
+        userId: order.userId,
+      });
     } else {
-      this.eventBus.publish(
-        new OrderCancelledEvent(orderId, 'Payment Webhook Failed Simulation'),
-      );
+      // Handle cancellation logic if needed
     }
 
     return {

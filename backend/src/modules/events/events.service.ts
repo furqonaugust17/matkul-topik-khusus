@@ -12,6 +12,7 @@ import { DeleteEventCommand } from './commands/delete-event/delete-event.command
 import { SearchEventsQuery } from './queries/search-events/search-events.query';
 import { GetEventQuery } from './queries/get-event/get-event.query';
 import { GetMyEventsQuery } from './queries/get-my-events/get-my-events.query';
+import { AdminEventsQuery } from './queries/admin-events/admin-events.query';
 import { Role } from '@prisma/client';
 
 @Injectable()
@@ -59,5 +60,9 @@ export class EventsService {
 
   getMyEvents(dto: GetMyEventsDto, userId: string) {
     return this.queryBus.execute(new GetMyEventsQuery(dto, userId));
+  }
+
+  getAdminEvents(dto: SearchEventsDto) {
+    return this.queryBus.execute(new AdminEventsQuery(dto));
   }
 }

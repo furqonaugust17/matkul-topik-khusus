@@ -16,10 +16,27 @@ export class ListOrdersHandler implements IQueryHandler<ListOrdersQuery> {
       eventId,
       dateFrom,
       dateTo,
+      search,
     } = query.dto;
     const skip = (page - 1) * limit;
 
     const where: Prisma.OrderWhereInput = {};
+
+    if (search) {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(search);
+      if (isUuid) {
+        where.OR = [
+          { id: search },
+          { user: { name: { contains: search, mode: 'insensitive' } } },
+          { user: { email: { contains: search, mode: 'insensitive' } } },
+        ];
+      } else {
+        where.OR = [
+          { user: { name: { contains: search, mode: 'insensitive' } } },
+          { user: { email: { contains: search, mode: 'insensitive' } } },
+        ];
+      }
+    }
 
     if (status) {
       where.status = status;
@@ -64,6 +81,18 @@ export class ListOrdersHandler implements IQueryHandler<ListOrdersQuery> {
               orderId: true,
               createdAt: true,
               updatedAt: true
+            }
+          },
+          orderItems: {
+            include: {
+              ticketType: {
+                select: {
+                  name: true,
+                  event: {
+                    select: { title: true }
+                  }
+                }
+              }
             }
           }
         }

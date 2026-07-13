@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 
-import { MainLayout } from '../../components/layouts/MainLayout';
+import { DashboardLayout } from '../../components/layouts/DashboardLayout';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -10,6 +10,7 @@ import { Spinner } from '../../components/ui/Spinner';
 
 import { useToast } from '../../components/ui/ToastProvider';
 import { apiClient } from '../../lib/apiClient';
+import { Pagination } from '../../components/ui/Pagination';
 
 
 interface OrderItem {
@@ -36,13 +37,36 @@ interface Order {
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const { showToast } = useToast();
 
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // Reset page on new search
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  useEffect(() => {
     async function fetchOrders() {
+      setIsLoading(true);
       try {
-        const res = await apiClient.get('/api/v1/orders');
-        setOrders(res.data.data.data || []);
+        const queryParams = new URLSearchParams({
+          page: page.toString(),
+          limit: '10',
+          ...(debouncedSearch && { search: debouncedSearch })
+        });
+        const res = await apiClient.get(`/api/v1/orders?${queryParams.toString()}`);
+        setOrders(res.data.data.data || res.data.data || []);
+        if (res.data.data?.meta?.totalPages) {
+          setTotalPages(res.data.data.meta.totalPages);
+        } else {
+          setTotalPages(1);
+        }
       } catch {
         showToast('Gagal memuat daftar pesanan', 'error');
       } finally {
@@ -51,7 +75,7 @@ export default function AdminOrdersPage() {
     }
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page, debouncedSearch]);
 
   const formatDate = (isoStr: string) => {
     return new Date(isoStr).toLocaleString('id-ID', {
@@ -75,12 +99,26 @@ export default function AdminOrdersPage() {
 
   return (
     <ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']}>
-      <MainLayout>
+      <DashboardLayout>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)' }}>
-              Manage Orders
-            </h1>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>All Orders</h1>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                placeholder="Cari pesanan (ID/Nama/Email)..." 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ 
+                  padding: '0.5rem 1rem', 
+                  borderRadius: 'var(--radius-md)', 
+                  border: '1px solid var(--border-color)', 
+                  backgroundColor: 'var(--bg-surface)', 
+                  color: 'var(--text-main)',
+                  minWidth: '250px'
+                }}
+              />
+            </div>
           </div>
 
           {isLoading ? (
@@ -139,8 +177,16 @@ export default function AdminOrdersPage() {
               </table>
             </Card>
           )}
+
+          {!isLoading && orders.length > 0 && (
+            <Pagination 
+              currentPage={page} 
+              totalPages={totalPages} 
+              onPageChange={setPage} 
+            />
+          )}
         </div>
-      </MainLayout>
+      </DashboardLayout>
     </ProtectedRoute>
   );
 }

@@ -71,6 +71,15 @@ apiClient.interceptors.response.use(
       }
     }
 
+    // Sanitize technical network errors (e.g. ECONNREFUSED, Network Error, etc.)
+    if (!error.response) {
+      error.message = 'Gagal terhubung ke server. Pastikan koneksi internet Anda stabil.';
+    } else if (error.response.status >= 500) {
+      if (error.response.data) {
+        error.response.data.message = 'Terjadi kesalahan sistem. Tim kami sedang menanganinya.';
+      }
+    }
+
     return Promise.reject(error);
   }
 );

@@ -11,6 +11,7 @@ import { DeleteEventHandler } from './commands/delete-event/delete-event.handler
 import { SearchEventsHandler } from './queries/search-events/search-events.handler';
 import { GetEventHandler } from './queries/get-event/get-event.handler';
 import { GetMyEventsHandler } from './queries/get-my-events/get-my-events.handler';
+import { AdminEventsHandler } from './queries/admin-events/admin-events.handler';
 
 const CommandHandlers = [
   CreateEventHandler,
@@ -24,6 +25,7 @@ const QueryHandlers = [
   SearchEventsHandler,
   GetEventHandler,
   GetMyEventsHandler,
+  AdminEventsHandler,
 ];
 
 @Module({

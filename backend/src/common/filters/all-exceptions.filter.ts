@@ -32,10 +32,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
         error = exception.name;
       }
     } else if (exception instanceof Error) {
-      // For generic errors, you might want to obscure the message in production
-      // but for now we log it.
-      message = exception.message;
-      error = exception.name;
+      // Obscure the message to prevent exposing technical details
+      message = 'Terjadi kesalahan internal pada server. Silakan coba lagi nanti.';
+      error = 'Internal Server Error';
+    }
+
+    // Always sanitize 500 errors even if they come from HttpException
+    if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
+      message = 'Terjadi kesalahan sistem internal. Silakan coba beberapa saat lagi.';
     }
 
     const errorResponse = {

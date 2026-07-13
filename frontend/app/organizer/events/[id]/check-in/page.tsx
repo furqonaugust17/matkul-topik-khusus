@@ -10,10 +10,11 @@ import { useToast } from '../../../../components/ui/ToastProvider';
 import { apiClient } from '../../../../lib/apiClient';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { CheckCircle, AlertTriangle, XCircle, Search, Camera } from 'lucide-react';
+import { Modal } from '../../../../components/ui/Modal';
 
 interface CheckInStats {
   totalTickets: number;
-  totalCheckedIn: number;
+  checkedIn: number;
 }
 
 interface CheckInResult {
@@ -21,8 +22,10 @@ interface CheckInResult {
   message: string;
   ticket?: {
     id: string;
-    ticketType: { name: string };
-    user: { name: string; email: string };
+    ticketType: string;
+    eventTitle: string;
+    attendeeName: string;
+    attendeeEmail: string;
   };
 }
 
@@ -33,14 +36,16 @@ export default function CheckInScannerPage() {
   const [result, setResult] = useState<CheckInResult | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isScannerActive, setIsScannerActive] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { showToast } = useToast();
   
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const isCooldownRef = useRef(false);
 
   const fetchStats = async () => {
     try {
       const res = await apiClient.get(`/api/v1/events/${id}/check-in/stats`);
-      setStats(res.data.data);
+      setStats(res.data?.data?.data || res.data?.data || res.data);
     } catch {
       // ignore
     }
@@ -53,7 +58,14 @@ export default function CheckInScannerPage() {
   }, [id]);
 
   const onScanSuccess = (decodedText: string) => {
-    if (isProcessing) return;
+    if (isProcessing || isCooldownRef.current || isModalOpen) return;
+    
+    // Set cooldown
+    isCooldownRef.current = true;
+    setTimeout(() => {
+      isCooldownRef.current = false;
+    }, 2000); // 2 seconds cooldown
+
     setQrToken(decodedText);
     handleCheckIn(decodedText);
   };
@@ -93,9 +105,10 @@ export default function CheckInScannerPage() {
 
     try {
       const res = await apiClient.post('/api/v1/check-in', { qrToken: tokenStr });
-      setResult(res.data.data);
+      const resultData = res.data?.data?.data || res.data?.data || res.data;
+      setResult(resultData);
       fetchStats();
-      if (res.data.data.status === 'VALID') {
+      if (resultData.status === 'VALID') {
         showToast('Check-in Berhasil', 'success');
       }
     } catch (error: unknown) {
@@ -109,6 +122,7 @@ export default function CheckInScannerPage() {
     } finally {
       setIsProcessing(false);
       setQrToken(''); // Clear input
+      setIsModalOpen(true);
     }
   };
 
@@ -131,7 +145,7 @@ export default function CheckInScannerPage() {
     }
 
     return (
-      <Card style={{ padding: '2rem', textAlign: 'center', backgroundColor: bgColor, border: `1px solid ${color}`, marginTop: '2rem' }}>
+      <div style={{ padding: '2rem', textAlign: 'center', backgroundColor: bgColor, border: `1px solid ${color}`, borderRadius: '8px' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
           {icon}
         </div>
@@ -142,13 +156,14 @@ export default function CheckInScannerPage() {
         
         {result.ticket && (
           <div style={{ textAlign: 'left', backgroundColor: 'var(--surface-color)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-            <p><strong>Nama:</strong> {result.ticket.user.name}</p>
-            <p><strong>Email:</strong> {result.ticket.user.email}</p>
-            <p><strong>Jenis Tiket:</strong> {result.ticket.ticketType.name}</p>
+            <p><strong>Nama:</strong> {result.ticket.attendeeName}</p>
+            <p><strong>Email:</strong> {result.ticket.attendeeEmail}</p>
+            <p><strong>Jenis Tiket:</strong> {result.ticket.ticketType}</p>
+            <p><strong>Event:</strong> {result.ticket.eventTitle}</p>
             <p><strong>Ticket ID:</strong> {result.ticket.id}</p>
           </div>
         )}
-      </Card>
+      </div>
     );
   };
 
@@ -168,7 +183,7 @@ export default function CheckInScannerPage() {
               </Card>
               <Card style={{ flex: 1, padding: '1.5rem', textAlign: 'center' }}>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 600 }}>CHECKED IN</p>
-                <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)', marginTop: '0.5rem' }}>{stats.totalCheckedIn}</p>
+                <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)', marginTop: '0.5rem' }}>{stats.checkedIn}</p>
               </Card>
             </div>
           )}
@@ -212,7 +227,13 @@ export default function CheckInScannerPage() {
             </div>
           </Card>
 
-          {renderResult()}
+          <Modal 
+            isOpen={isModalOpen} 
+            onClose={() => setIsModalOpen(false)} 
+            title="Hasil Verifikasi"
+          >
+            {renderResult()}
+          </Modal>
 
         </div>
       </MainLayout>

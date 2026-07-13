@@ -12,6 +12,7 @@ import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { useToast } from '../../components/ui/ToastProvider';
 import { apiClient } from '../../lib/apiClient';
 import { Edit, BarChart2, Eye, Plus, CheckSquare, Trash } from 'lucide-react';
+import { Pagination } from '../../components/ui/Pagination';
 
 interface Event {
   id: string;
@@ -25,13 +26,35 @@ interface Event {
 export default function OrganizerEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // Reset page on new search
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   async function fetchEvents() {
     setIsLoading(true);
     try {
-      const res = await apiClient.get('/api/v1/events/my-events');
-      setEvents(res.data.data.data || []);
+      const queryParams = new URLSearchParams({
+        page: page.toString(),
+        limit: '10',
+        ...(debouncedSearch && { search: debouncedSearch })
+      });
+      const res = await apiClient.get(`/api/v1/events/my-events?${queryParams.toString()}`);
+      setEvents(res.data.data.data || res.data.data || []);
+      if (res.data.data?.meta?.totalPages) {
+        setTotalPages(res.data.data.meta.totalPages);
+      } else {
+        setTotalPages(1);
+      }
     } catch {
       showToast('Gagal memuat event Anda', 'error');
     } finally {
@@ -43,7 +66,7 @@ export default function OrganizerEventsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page, debouncedSearch]);
 
   const formatDate = (isoStr: string) => {
     return new Date(isoStr).toLocaleDateString('id-ID', {
@@ -80,16 +103,32 @@ export default function OrganizerEventsPage() {
     <ProtectedRoute allowedRoles={['ORGANIZER']}>
       <MainLayout>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)' }}>
               My Events
             </h1>
-            <Link href="/organizer/events/create">
-              <Button>
-                <Plus size={18} style={{ marginRight: '0.5rem' }} />
-                Buat Event Baru
-              </Button>
-            </Link>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                placeholder="Cari event..." 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ 
+                  padding: '0.5rem 1rem', 
+                  borderRadius: 'var(--radius-md)', 
+                  border: '1px solid var(--border-color)', 
+                  backgroundColor: 'var(--bg-surface)', 
+                  color: 'var(--text-main)',
+                  minWidth: '250px'
+                }}
+              />
+              <Link href="/organizer/events/create">
+                <Button>
+                  <Plus size={18} style={{ marginRight: '0.5rem' }} />
+                  Buat Event
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {isLoading ? (
@@ -170,6 +209,14 @@ export default function OrganizerEventsPage() {
                 </tbody>
               </table>
             </Card>
+          )}
+
+          {!isLoading && events.length > 0 && (
+            <Pagination 
+              currentPage={page} 
+              totalPages={totalPages} 
+              onPageChange={setPage} 
+            />
           )}
         </div>
       </MainLayout>

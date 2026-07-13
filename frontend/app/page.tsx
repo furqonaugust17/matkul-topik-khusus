@@ -8,16 +8,19 @@ import { Spinner } from './components/ui/Spinner';
 import { EmptyState } from './components/ui/EmptyState';
 import { Search } from 'lucide-react';
 import { apiClient } from './lib/apiClient';
+import { Pagination } from './components/ui/Pagination';
 
 interface Event {
-  id: number;
+  id: string;
   title: string;
-  categoryId: number;
+  categoryId: string;
   startDate: string;
   endDate: string;
-  venueName: string;
+  venue: {
+    name: string;
+  };
   category: {
-    id: number;
+    id: string;
     name: string;
   };
   ticketTypes: {
@@ -26,7 +29,7 @@ interface Event {
 }
 
 interface Category {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -34,10 +37,17 @@ export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   
   // Filters
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [search, selectedCategory]);
 
 
   async function fetchData() {
@@ -49,14 +59,21 @@ export default function Home() {
       if (selectedCategory) params.append('categoryId', selectedCategory);
       // Status published default handled by backend or we pass it
       params.append('status', 'PUBLISHED');
+      params.append('page', page.toString());
+      params.append('limit', '12'); // Use 12 for grid
 
       const [eventsRes, catRes] = await Promise.all([
         apiClient.get(`/api/v1/events?${params.toString()}`),
         apiClient.get('/api/v1/categories')
       ]);
 
-      // eventsRes.data is the axios body -> { data: { data: [...events], meta: ... } }
-      setEvents(eventsRes.data?.data?.data || []);
+      // Set events array from CQRS paginated response
+      const eventsData = eventsRes.data.data.data || eventsRes.data.data || [];
+      setEvents(eventsData);
+      
+      if (eventsRes.data.data?.meta?.totalPages) {
+        setTotalPages(eventsRes.data.data.meta.totalPages);
+      }
       
       // catRes.data is the axios body -> { data: { data: [...categories], meta: ... } }
       if (categories.length === 0) {
@@ -73,7 +90,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, selectedCategory]);
+  }, [page, search, selectedCategory]);
 
   return (
     <MainLayout>
@@ -148,12 +165,20 @@ export default function Home() {
                   title={event.title}
                   category={event.category?.name || 'Uncategorized'}
                   startDate={event.startDate}
-                  venueName={event.venueName}
+                  venueName={event.venue?.name || 'Venue tidak diketahui'}
                   lowestPrice={lowestPrice}
                 />
               );
             })}
           </div>
+        )}
+        
+        {!isLoading && events.length > 0 && (
+          <Pagination 
+            currentPage={page} 
+            totalPages={totalPages} 
+            onPageChange={setPage} 
+          />
         )}
         
       </div>

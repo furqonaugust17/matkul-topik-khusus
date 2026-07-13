@@ -27,6 +27,8 @@ export const Navbar: React.FC = () => {
         <div className={styles.desktopMenu}>
           <Link href="/" className={styles.navLink}>Home</Link>
           <Link href="/events" className={styles.navLink}>Events</Link>
+          <Link href="/categories" className={styles.navLink}>Categories</Link>
+          <Link href="/venues" className={styles.navLink}>Venues</Link>
           
           {isAuthenticated ? (
             <div className={styles.userMenu}>
@@ -35,7 +37,10 @@ export const Navbar: React.FC = () => {
                 <Link href="/organizer/events" className={styles.navLink}>My Events</Link>
               )}
               {user?.role === 'CUSTOMER' && (
-                <Link href="/my-tickets" className={styles.navLink}>My Tickets</Link>
+                <>
+                  <Link href="/orders" className={styles.navLink}>Pesanan Saya</Link>
+                  <Link href="/my-tickets" className={styles.navLink}>My Tickets</Link>
+                </>
               )}
               {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
                 <Link href="/admin/dashboard" className={styles.navLink}>Dashboard</Link>
@@ -64,6 +69,8 @@ export const Navbar: React.FC = () => {
           <div className={styles.mobileNavLinks}>
             <Link href="/" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Home</Link>
             <Link href="/events" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Events</Link>
+            <Link href="/categories" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Categories</Link>
+            <Link href="/venues" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Venues</Link>
             
             {isAuthenticated ? (
               <>
@@ -73,7 +80,10 @@ export const Navbar: React.FC = () => {
                   <Link href="/organizer/events" className={styles.mobileNavLink} onClick={toggleMobileMenu}>My Events</Link>
                 )}
                 {user?.role === 'CUSTOMER' && (
-                  <Link href="/my-tickets" className={styles.mobileNavLink} onClick={toggleMobileMenu}>My Tickets</Link>
+                  <>
+                    <Link href="/orders" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Pesanan Saya</Link>
+                    <Link href="/my-tickets" className={styles.mobileNavLink} onClick={toggleMobileMenu}>My Tickets</Link>
+                  </>
                 )}
                 {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
                   <Link href="/admin/dashboard" className={styles.mobileNavLink} onClick={toggleMobileMenu}>Dashboard</Link>
