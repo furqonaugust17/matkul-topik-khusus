@@ -25,7 +25,7 @@ export default function LoginPage() {
 
     try {
       const response = await apiClient.post('/api/v1/auth/login', { email, password });
-      const { accessToken, refreshToken, user } = response.data;
+      const { accessToken, refreshToken, user } = response.data.data;
       login(accessToken, refreshToken, user);
       showToast('Login berhasil!', 'success');
       

@@ -38,7 +38,7 @@ import { Req } from '@nestjs/common';
 
 @ApiTags('Auth')
 @Controller('api/v1/auth')
-@UseGuards(ThrottlerGuard)
+// @UseGuards(ThrottlerGuard)
 @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 1000 : 10, ttl: 60000 } })
 export class AuthController {
   constructor(private readonly commandBus: CommandBus) {}

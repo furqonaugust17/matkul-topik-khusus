@@ -55,10 +55,12 @@ export default function Home() {
         apiClient.get('/api/v1/categories')
       ]);
 
-      setEvents(eventsRes.data.data);
-      // Ensure we only set categories once if we want, or every time.
+      // eventsRes.data is the axios body -> { data: { data: [...events], meta: ... } }
+      setEvents(eventsRes.data?.data?.data || []);
+      
+      // catRes.data is the axios body -> { data: { data: [...categories], meta: ... } }
       if (categories.length === 0) {
-        setCategories(catRes.data);
+        setCategories(catRes.data?.data?.data || []);
       }
     } catch (error) {
       console.error('Failed to fetch events', error);

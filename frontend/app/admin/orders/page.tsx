@@ -42,7 +42,7 @@ export default function AdminOrdersPage() {
     async function fetchOrders() {
       try {
         const res = await apiClient.get('/api/v1/orders');
-        setOrders(res.data.data.items || []);
+        setOrders(res.data.data.data || []);
       } catch {
         showToast('Gagal memuat daftar pesanan', 'error');
       } finally {

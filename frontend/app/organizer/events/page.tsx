@@ -34,7 +34,7 @@ export default function OrganizerEventsPage() {
     setIsLoading(true);
     try {
       const res = await apiClient.get('/api/v1/events/my-events');
-      setEvents(res.data.data.items || []);
+      setEvents(res.data.data.data || []);
     } catch {
       showToast('Gagal memuat event Anda', 'error');
     } finally {

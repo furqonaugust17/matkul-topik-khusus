@@ -34,7 +34,7 @@ export default function AdminEventsPage() {
     try {
       // For now, this lists published events based on the backend API.
       const res = await apiClient.get('/api/v1/events');
-      setEvents(res.data.data.items || res.data.data.data || []);
+      setEvents(res.data.data.data || []);
     } catch {
       showToast('Gagal memuat daftar event', 'error');
     } finally {

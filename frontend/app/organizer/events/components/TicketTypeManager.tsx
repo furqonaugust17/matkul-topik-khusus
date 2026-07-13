@@ -32,7 +32,7 @@ export const TicketTypeManager: React.FC<TicketTypeManagerProps> = ({ eventId, i
     setIsLoading(true);
     try {
       const res = await apiClient.get(`/api/v1/events/${eventId}/ticket-types`);
-      setTicketTypes(res.data.data.items || []);
+      setTicketTypes(res.data.data.data || []);
     } catch {
       showToast('Gagal memuat jenis tiket', 'error');
     } finally {

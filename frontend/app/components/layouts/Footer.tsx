@@ -16,15 +16,15 @@ export const Footer: React.FC = () => {
           <div className={styles.links}>
             <div className={styles.linkGroup}>
               <h4 className={styles.groupTitle}>Explore</h4>
-              <Link href="/events" className={styles.link}>All Events</Link>
-              <Link href="/categories" className={styles.link}>Categories</Link>
-              <Link href="/venues" className={styles.link}>Venues</Link>
+              <Link href="/events" prefetch={false} className={styles.link}>All Events</Link>
+              <Link href="/categories" prefetch={false} className={styles.link}>Categories</Link>
+              <Link href="/venues" prefetch={false} className={styles.link}>Venues</Link>
             </div>
             <div className={styles.linkGroup}>
               <h4 className={styles.groupTitle}>Company</h4>
-              <Link href="/about" className={styles.link}>About Us</Link>
-              <Link href="/contact" className={styles.link}>Contact</Link>
-              <Link href="/terms" className={styles.link}>Terms of Service</Link>
+              <Link href="/about" prefetch={false} className={styles.link}>About Us</Link>
+              <Link href="/contact" prefetch={false} className={styles.link}>Contact</Link>
+              <Link href="/terms" prefetch={false} className={styles.link}>Terms of Service</Link>
             </div>
           </div>
         </div>

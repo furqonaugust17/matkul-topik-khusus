@@ -32,8 +32,13 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    // Auto-refresh token on 401
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Auto-refresh token on 401, but not for login or refresh endpoints itself
+    if (
+      error.response?.status === 401 && 
+      !originalRequest._retry && 
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/refresh')
+    ) {
       originalRequest._retry = true;
       
       try {
@@ -42,8 +47,8 @@ apiClient.interceptors.response.use(
 
         // Call the refresh token endpoint
         const response = await axios.post(`${API_BASE_URL}/api/v1/auth/refresh`, { refreshToken });
-        const newAccessToken = response.data.accessToken;
-        const newRefreshToken = response.data.refreshToken;
+        const newAccessToken = response.data.data.accessToken;
+        const newRefreshToken = response.data.data.refreshToken;
 
         // Save new tokens
         localStorage.setItem('accessToken', newAccessToken);

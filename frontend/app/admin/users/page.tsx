@@ -27,7 +27,7 @@ export default function AdminUsersPage() {
     async function fetchUsers() {
       try {
         const res = await apiClient.get('/api/v1/users');
-        setUsers(res.data.data.items || []);
+        setUsers(res.data.data.data || []);
       } catch {
         showToast('Gagal memuat daftar pengguna', 'error');
       } finally {

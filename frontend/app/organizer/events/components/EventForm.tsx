@@ -58,8 +58,8 @@ export const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit }) => 
           apiClient.get('/api/v1/categories'),
           apiClient.get('/api/v1/venues'),
         ]);
-        setCategories(catRes.data.data.items || []);
-        setVenues(venRes.data.data.items || []);
+        setCategories(catRes.data.data.data || []);
+        setVenues(venRes.data.data.data || []);
       } catch {
         showToast('Gagal memuat kategori atau venue', 'error');
       }

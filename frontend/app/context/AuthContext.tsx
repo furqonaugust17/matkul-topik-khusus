@@ -60,8 +60,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = async () => {
     try {
-      // Optional: call backend to invalidate refresh token
-      await apiClient.post('/api/v1/auth/logout');
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        await apiClient.post('/api/v1/auth/logout', { refreshToken });
+      }
     } catch (e) {
       console.error('Logout error', e);
     } finally {
