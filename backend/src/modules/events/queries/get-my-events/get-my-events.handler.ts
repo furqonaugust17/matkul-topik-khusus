@@ -31,6 +31,9 @@ export class GetMyEventsHandler implements IQueryHandler<GetMyEventsQuery> {
         include: {
           category: true,
           venue: true,
+          ticketTypes: {
+            select: { stockTotal: true, stockAvailable: true }
+          },
         },
       }),
       this.prisma.event.count({ where }),

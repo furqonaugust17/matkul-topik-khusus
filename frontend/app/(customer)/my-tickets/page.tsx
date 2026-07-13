@@ -15,15 +15,13 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Calendar, Ticket as TicketIcon } from 'lucide-react';
 
 interface Ticket {
-  id: number;
+  id: string;
   qrToken: string;
   status: string;
-  ticketType: {
-    name: string;
-    event: {
-      title: string;
-      startDate: string;
-    };
+  ticketType: string;
+  event: {
+    title: string;
+    startDate: string;
   };
 }
 
@@ -37,7 +35,7 @@ export default function MyTicketsPage() {
   async function fetchTickets() {
     try {
       const res = await apiClient.get('/api/v1/tickets/my-tickets');
-      setTickets(res.data.data);
+      setTickets(res.data.data.data || []);
     } catch {
       showToast('Gagal memuat daftar tiket', 'error');
     } finally {
@@ -83,18 +81,18 @@ export default function MyTicketsPage() {
                       {ticket.status === 'ISSUED' ? 'Aktif' : 'Terpakai'}
                     </Badge>
                     <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.5rem', lineHeight: '1.3' }}>
-                      {ticket.ticketType.event.title}
+                      {ticket.event.title}
                     </h3>
                   </div>
                   
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flexGrow: 1, marginBottom: '1.5rem' }}>
                     <div style={{ display: 'flex', gap: '0.5rem', color: 'var(--text-muted)' }}>
                       <Calendar size={16} style={{ marginTop: '2px' }} />
-                      <span style={{ fontSize: '0.875rem' }}>{formatDate(ticket.ticketType.event.startDate)}</span>
+                      <span style={{ fontSize: '0.875rem' }}>{formatDate(ticket.event.startDate)}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', color: 'var(--text-muted)' }}>
                       <TicketIcon size={16} style={{ marginTop: '2px' }} />
-                      <span style={{ fontSize: '0.875rem' }}>{ticket.ticketType.name}</span>
+                      <span style={{ fontSize: '0.875rem' }}>{ticket.ticketType}</span>
                     </div>
                   </div>
                   
@@ -120,7 +118,7 @@ export default function MyTicketsPage() {
           {selectedTicket && (
             <div style={{ textAlign: 'center', padding: '1rem 0' }}>
               <div style={{ marginBottom: '1.5rem', fontWeight: 600, fontSize: '1.125rem' }}>
-                {selectedTicket.ticketType.event.title}
+                {selectedTicket.event.title}
               </div>
               
               <div style={{ display: 'inline-block', padding: '1rem', background: 'white', borderRadius: '0.5rem', marginBottom: '1.5rem' }}>
@@ -133,7 +131,7 @@ export default function MyTicketsPage() {
               
               <div style={{ backgroundColor: 'var(--bg-surface-hover)', padding: '1rem', borderRadius: '0.5rem' }}>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.25rem' }}>Tipe Tiket</p>
-                <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '1rem' }}>{selectedTicket.ticketType.name}</p>
+                <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '1rem' }}>{selectedTicket.ticketType}</p>
                 
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.25rem' }}>Status</p>
                 <Badge variant={selectedTicket.status === 'ISSUED' ? 'success' : 'secondary'}>

@@ -12,8 +12,8 @@ import { Clock, AlertCircle } from 'lucide-react';
 import styles from './Payment.module.css';
 
 interface OrderDetail {
-  id: number;
-  totalPrice: number;
+  id: string;
+  totalAmount: string;
   status: string;
   expiresAt: string;
 }
@@ -127,7 +127,7 @@ export default function PaymentPage() {
 
               <div className={styles.amountBox}>
                 <p className={styles.amountLabel}>Total Pembayaran</p>
-                <p className={styles.amountValue}>{formatPrice(order.totalPrice)}</p>
+                <p className={styles.amountValue}>{formatPrice(Number(order.totalAmount))}</p>
               </div>
 
               <div className={styles.instructions}>

@@ -14,15 +14,15 @@ import { Calendar, MapPin, Clock } from 'lucide-react';
 import styles from './EventDetail.module.css';
 
 interface TicketType {
-  id: number;
+  id: string;
   name: string;
   price: number;
-  capacity: number;
-  _count?: { tickets: number };
+  stockTotal: number;
+  stockAvailable: number;
 }
 
 interface EventDetail {
-  id: number;
+  id: string;
   title: string;
   description: string;
   startDate: string;
@@ -44,7 +44,7 @@ export default function EventDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   
   // State for selected tickets: { [ticketTypeId]: quantity }
-  const [selectedTickets, setSelectedTickets] = useState<Record<number, number>>({});
+  const [selectedTickets, setSelectedTickets] = useState<Record<string, number>>({});
 
 
   async function fetchEventDetail() {
@@ -65,7 +65,7 @@ export default function EventDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const handleQtyChange = (ticketId: number, qty: number, maxAvailable: number) => {
+  const handleQtyChange = (ticketId: string, qty: number, maxAvailable: number) => {
     if (qty < 0) return;
     if (qty > maxAvailable) {
       showToast('Kuantitas melebihi stok yang tersedia', 'warning');
@@ -91,11 +91,10 @@ export default function EventDetailPage() {
     }
 
     const ticketsToBuy = Object.keys(selectedTickets).map(ticketId => {
-      const tid = Number(ticketId);
-      const qty = selectedTickets[tid];
-      const type = event?.ticketTypes.find(t => t.id === tid);
+      const qty = selectedTickets[ticketId];
+      const type = event?.ticketTypes.find(t => t.id === ticketId);
       return {
-        ticketTypeId: tid,
+        ticketTypeId: ticketId,
         name: type?.name,
         price: type?.price,
         quantity: qty
@@ -139,8 +138,9 @@ export default function EventDetailPage() {
   
   // Calculate Total
   const totalAmount = Object.keys(selectedTickets).reduce((sum, ticketId) => {
-    const qty = selectedTickets[Number(ticketId)];
-    const price = event.ticketTypes.find(t => t.id === Number(ticketId))?.price || 0;
+    const qty = selectedTickets[ticketId];
+    // Price from database might be a string (Decimal), so parse it
+    const price = Number(event.ticketTypes.find(t => t.id === ticketId)?.price || 0);
     return sum + (qty * price);
   }, 0);
 
@@ -205,10 +205,7 @@ export default function EventDetailPage() {
               ) : (
                 <div className={styles.ticketList}>
                   {event.ticketTypes.map(ticket => {
-                    // In a real scenario, sold count is from ticket._count.tickets or similar
-                    // Let's assume ticket._count.tickets is the number of sold tickets
-                    const sold = ticket._count?.tickets || 0;
-                    const available = ticket.capacity - sold;
+                    const available = ticket.stockAvailable;
                     const isSoldOut = available <= 0;
                     const selectedQty = selectedTickets[ticket.id] || 0;
 
@@ -216,7 +213,7 @@ export default function EventDetailPage() {
                       <div key={ticket.id} className={`${styles.ticketTypeItem} ${isSoldOut ? styles.soldOut : ''}`}>
                         <div className={styles.ticketInfo}>
                           <h3 className={styles.ticketName}>{ticket.name}</h3>
-                          <p className={styles.ticketPrice}>{formatPrice(ticket.price)}</p>
+                          <p className={styles.ticketPrice}>{formatPrice(Number(ticket.price))}</p>
                           <p className={styles.ticketStock}>Sisa: {available}</p>
                         </div>
                         <div className={styles.ticketControls}>

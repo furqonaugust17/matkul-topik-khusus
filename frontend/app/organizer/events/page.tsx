@@ -19,10 +19,7 @@ interface Event {
   status: string;
   startDate: string;
   endDate: string;
-  _count?: {
-    ticketTypes: number;
-    orders: number;
-  };
+  ticketTypes?: { stockTotal: number; stockAvailable: number }[];
 }
 
 export default function OrganizerEventsPage() {
@@ -126,8 +123,8 @@ export default function OrganizerEventsPage() {
                         {formatDate(event.startDate)} - {formatDate(event.endDate)}
                       </td>
                       <td style={{ padding: '1rem', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                        Tickets: {event._count?.ticketTypes || 0} <br />
-                        Orders: {event._count?.orders || 0}
+                        Tickets: {event.ticketTypes?.reduce((sum: number, t: any) => sum + t.stockTotal, 0) || 0} <br />
+                        Terjual: {event.ticketTypes?.reduce((sum: number, t: any) => sum + (t.stockTotal - t.stockAvailable), 0) || 0}
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

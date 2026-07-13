@@ -63,7 +63,7 @@ export default function SalesReportPage() {
               eventId: id,
               dateFrom: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(),
               dateTo: new Date().toISOString(),
-              groupBy: 'DAY'
+              groupBy: 'day'
             }
           })
         ]);

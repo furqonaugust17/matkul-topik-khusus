@@ -12,14 +12,14 @@ import { Ticket, CreditCard } from 'lucide-react';
 import styles from './Checkout.module.css';
 
 interface CheckoutItem {
-  ticketTypeId: number;
+  ticketTypeId: string;
   name: string;
   price: number;
   quantity: number;
 }
 
 interface CheckoutData {
-  eventId: number;
+  eventId: string;
   eventTitle: string;
   tickets: CheckoutItem[];
 }
@@ -48,10 +48,9 @@ export default function CheckoutPage() {
 
     try {
       const payload = {
-        eventId: data.eventId,
-        tickets: data.tickets.map(t => ({
+        items: data.tickets.map(t => ({
           ticketTypeId: t.ticketTypeId,
-          quantity: t.quantity
+          qty: t.quantity
         }))
       };
 
@@ -77,7 +76,7 @@ export default function CheckoutPage() {
 
   if (!data) return null;
 
-  const subtotal = data.tickets.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const subtotal = data.tickets.reduce((sum, item) => sum + (Number(item.price) * item.quantity), 0);
   // Add some dummy fee if needed, or just total = subtotal
   const adminFee = 0; // or 5000
   const total = subtotal + adminFee;
@@ -106,10 +105,10 @@ export default function CheckoutPage() {
                     <div key={item.ticketTypeId} className={styles.ticketItem}>
                       <div>
                         <p className={styles.ticketName}>{item.name}</p>
-                        <p className={styles.ticketQty}>{item.quantity}x @ {formatPrice(item.price)}</p>
+                        <p className={styles.ticketQty}>{item.quantity}x @ {formatPrice(Number(item.price))}</p>
                       </div>
                       <div className={styles.ticketSubtotal}>
-                        {formatPrice(item.price * item.quantity)}
+                        {formatPrice(Number(item.price) * item.quantity)}
                       </div>
                     </div>
                   ))}
