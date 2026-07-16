@@ -63,7 +63,7 @@ docker-compose up -d postgres redis rabbitmq
 cd backend
 npm install
 npx prisma migrate dev
-npm run seed
+npx prisma db seed
 
 # Jalankan Backend server
 npm run start:dev
@@ -75,6 +75,18 @@ npm run start:dev
 cd frontend
 npm install
 npm run dev
+```
+
+### 4. Setup Layanan Production (menggunakan Cloudflare Tunnel)
+Jika ingin men-deploy di server production, gunakan docker-compose untuk seluruh services:
+```bash
+# Sesuaikan .env untuk production (misal NEXT_PUBLIC_API_URL, dll)
+docker-compose build
+docker-compose up -d
+
+# Lakukan migrasi database dan seed di container backend
+docker exec -it eventhub_backend npx prisma migrate deploy
+docker exec -it eventhub_backend npx prisma db seed
 ```
 
 ---
