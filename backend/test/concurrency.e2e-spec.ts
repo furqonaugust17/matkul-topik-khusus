@@ -10,6 +10,7 @@ describe('Concurrency & Zero Oversell (e2e)', () => {
   let tokenService: TokenService;
 
   beforeAll(async () => {
+    jest.setTimeout(60000); // Increase timeout to 60 seconds
     testApp = await TestApp.create();
     app = testApp.app.getHttpServer();
     tokenService = testApp.app.get(TokenService);

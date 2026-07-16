@@ -10,7 +10,7 @@
 
 #### 4.1 Organizer — My Events Page
 
-- [ ] Buat halaman `/organizer/events`:
+ - [x] Buat halaman `/organizer/events`:
   - Fetch dari `GET /api/v1/events/my-events`
   - Tabel/list event:
     - Judul, status (badge), tanggal, tiket terjual/total
@@ -21,7 +21,7 @@
 
 #### 4.2 Organizer — Create/Edit Event Form
 
-- [ ] Buat halaman `/organizer/events/create` dan `/organizer/events/[id]/edit`:
+ - [x] Buat halaman `/organizer/events/create` dan `/organizer/events/[id]/edit`:
   - Form:
     - Title, Description (textarea/rich text)
     - Category (dropdown, fetch dari API)
@@ -33,7 +33,7 @@
 
 #### 4.3 Organizer — Manage Ticket Types
 
-- [ ] Buat section ticket types di halaman edit event:
+ - [x] Buat section ticket types di halaman edit event:
   - List ticket types existing
   - Form tambah ticket type: name, description, price, stock
   - Edit inline atau modal
@@ -42,7 +42,7 @@
 
 #### 4.4 Organizer — Sales Report Page
 
-- [ ] Buat halaman `/organizer/events/[id]/sales`:
+ - [x] Buat halaman `/organizer/events/[id]/sales`:
   - Fetch dari `GET /api/v1/dashboard/sales/events/:eventId`
   - Tampilkan:
     - Summary cards: total revenue, total tiket terjual, total order
@@ -52,7 +52,7 @@
 
 #### 4.5 Organizer — Check-in Scanner Page
 
-- [ ] Buat halaman `/organizer/events/[id]/check-in`:
+ - [x] Buat halaman `/organizer/events/[id]/check-in`:
   - Input manual: text field untuk paste QR token
   - (Opsional bonus) Camera scanner menggunakan library `html5-qrcode` atau `react-qr-scanner`
   - Submit ke `POST /api/v1/check-in`
@@ -64,7 +64,7 @@
 
 #### 4.6 Admin — Dashboard Overview
 
-- [ ] Buat halaman `/admin/dashboard`:
+ - [x] Buat halaman `/admin/dashboard`:
   - Fetch dari `GET /api/v1/dashboard/summary`
   - Cards:
     - Total Events, Active Events
@@ -77,7 +77,7 @@
 
 #### 4.7 Admin — User Management Page
 
-- [ ] Buat halaman `/admin/users`:
+ - [x] Buat halaman `/admin/users`:
   - Fetch dari `GET /api/v1/users`
   - Tabel users:
     - Name, Email, Role (badge), Email Verified, Created At
@@ -88,7 +88,7 @@
 
 #### 4.8 Admin — Event Management Page
 
-- [ ] Buat halaman `/admin/events`:
+ - [x] Buat halaman `/admin/events`:
   - Fetch dari `GET /api/v1/events` (admin bisa lihat semua status)
   - Tabel events:
     - Title, Organizer, Status, Category, Date, Tickets Sold
@@ -98,7 +98,7 @@
 
 #### 4.9 Admin — Order Management Page
 
-- [ ] Buat halaman `/admin/orders`:
+ - [x] Buat halaman `/admin/orders`:
   - Fetch dari `GET /api/v1/orders`
   - Tabel orders:
     - Order ID, User, Event, Status, Total, Date
@@ -110,9 +110,9 @@
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Organizer bisa mengelola event dan ticket types dari UI
-- [ ] Organizer bisa melihat sales report dan melakukan check-in
-- [ ] Admin bisa melihat dashboard overview dengan statistik
-- [ ] Admin bisa mengelola users, events, dan orders
-- [ ] Semua halaman responsive dan role-guarded
-- [ ] Grafik/chart menampilkan data visual yang informatif
+ - [x] Organizer bisa mengelola event dan ticket types dari UI
+ - [x] Organizer bisa melihat sales report dan melakukan check-in
+ - [x] Admin bisa melihat dashboard overview dengan statistik
+ - [x] Admin bisa mengelola users, events, dan orders
+ - [x] Semua halaman responsive dan role-guarded
+ - [x] Grafik/chart menampilkan data visual yang informatif

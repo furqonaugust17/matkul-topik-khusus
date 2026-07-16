@@ -10,7 +10,7 @@
 
 #### 4.1 Dokumen Desain Concurrency Control
 
-- [ ] Tuliskan dokumen yang menjelaskan strategi **Optimistic Locking** yang dipilih:
+- [x] Tuliskan dokumen yang menjelaskan strategi **Optimistic Locking** yang dipilih:
   - Penjelasan mengapa optimistic locking dipilih dibanding pessimistic locking dan Redis atomic counter
   - Bagaimana field `version` di `TicketType` digunakan
   - Alur SQL yang terjadi saat checkout:
@@ -23,41 +23,41 @@
       AND "stockAvailable" >= :qty
     ```
   - Bagaimana handle conflict (affected rows = 0 → retry atau return error)
-- [ ] Tentukan maksimal retry untuk optimistic lock conflict (rekomendasi: 3x)
-- [ ] Dokumentasikan di `docs/technical-design/concurrency-control.md`
+- [x] Tentukan maksimal retry untuk optimistic lock conflict (rekomendasi: 3x)
+- [x] Dokumentasikan di `docs/technical-design/concurrency-control.md`
 
 #### 4.2 Dokumen Desain Order Expiry
 
-- [ ] Tuliskan mekanisme order expiry:
+- [x] Tuliskan mekanisme order expiry:
   - Order `PENDING` memiliki `expiresAt = now + 15 menit`
   - Dua opsi implementasi:
     1. **Cron job** (setiap 1 menit scan order expired)
     2. **RabbitMQ delayed message** (publish message dengan TTL 15 menit)
   - Pilih salah satu dan dokumentasikan alasan
-- [ ] Alur saat order expired:
+- [x] Alur saat order expired:
   1. Ubah status order → `EXPIRED`
   2. Kembalikan `stockAvailable` pada `TicketType` yang terkait
   3. (Opsional) Publish event `OrderExpired` ke RabbitMQ
-- [ ] Dokumentasikan di `docs/technical-design/order-expiry.md`
+- [x] Dokumentasikan di `docs/technical-design/order-expiry.md`
 
 #### 4.3 Dokumen Desain CQRS Ringan
 
-- [ ] Tuliskan arsitektur CQRS yang digunakan:
+- [x] Tuliskan arsitektur CQRS yang digunakan:
   - **Command handlers**: menerima input, validasi, mutasi data, publish event
   - **Query handlers**: baca data, tidak ada side effect
   - Keduanya menggunakan **satu database yang sama** (bukan event sourcing)
-- [ ] Daftar semua commands (dari PRD Section 8.1):
+- [x] Daftar semua commands (dari PRD Section 8.1):
   - `RegisterCommand`, `LoginCommand`
   - `CreateEventCommand`, `UpdateEventCommand`, `DeleteEventCommand`, `PublishEventCommand`
   - `CreateOrderCommand` (checkout), `CancelOrderCommand`
   - `SimulatePaymentCommand`
   - `CheckInTicketCommand`
-- [ ] Daftar semua queries:
+- [x] Daftar semua queries:
   - `GetEventQuery`, `SearchEventsQuery`
   - `GetDashboardSummaryQuery`
   - `GetOrderHistoryQuery`
   - `ValidateTicketQuery`
-- [ ] Tentukan folder structure di NestJS:
+- [x] Tentukan folder structure di NestJS:
   ```
   src/modules/event/
   ├── commands/
@@ -70,22 +70,22 @@
   ├── event.module.ts
   └── event.service.ts
   ```
-- [ ] Dokumentasikan di `docs/technical-design/cqrs-architecture.md`
+- [x] Dokumentasikan di `docs/technical-design/cqrs-architecture.md`
 
 #### 4.4 Diagram Arsitektur
 
-- [ ] Buat diagram sederhana (bisa text-based / mermaid) yang menggambarkan:
+- [x] Buat diagram sederhana (bisa text-based / mermaid) yang menggambarkan:
   - Flow data dari client → controller → command/query handler → database
   - Flow async: command handler → RabbitMQ → consumer → action (QR, email, cache)
   - Posisi Redis cache dalam arsitektur
-- [ ] Masukkan diagram ke dalam dokumen arsitektur
+- [x] Masukkan diagram ke dalam dokumen arsitektur
 
 ---
 
 ### Kriteria Selesai (Definition of Done)
 
-- [ ] Dokumen `concurrency-control.md` selesai dan menjelaskan strategi optimistic locking
-- [ ] Dokumen `order-expiry.md` selesai dan menjelaskan mekanisme auto-expire
-- [ ] Dokumen `cqrs-architecture.md` selesai dengan daftar command dan query
-- [ ] Diagram arsitektur tersedia
-- [ ] Semua dokumen disimpan di folder `docs/technical-design/`
+- [x] Dokumen `concurrency-control.md` selesai dan menjelaskan strategi optimistic locking
+- [x] Dokumen `order-expiry.md` selesai dan menjelaskan mekanisme auto-expire
+- [x] Dokumen `cqrs-architecture.md` selesai dengan daftar command dan query
+- [x] Diagram arsitektur tersedia
+- [x] Semua dokumen disimpan di folder `docs/technical-design/`

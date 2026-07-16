@@ -4,7 +4,7 @@ import * as crypto from 'crypto';
 import { resolve } from 'path';
 
 const testSchema = 'test_' + crypto.randomUUID().replace(/-/g, '_'); // Unique schema for isolated test runs
-const testDatabaseUrl = `postgresql://eventhub_user:eventhub_password@localhost:5432/eventhub_db?schema=${testSchema}`;
+const testDatabaseUrl = `postgresql://eventhub_user:eventhub_password@localhost:5432/eventhub_db?schema=${testSchema}&connection_limit=200`;
 
 process.env.DATABASE_URL = testDatabaseUrl;
 process.env.JWT_ACCESS_SECRET = 'test-secret';

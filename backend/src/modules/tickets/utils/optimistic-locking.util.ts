@@ -51,12 +51,22 @@ export async function withRetry<T>(
       if (result) {
         return result;
       }
-    } catch (error) {
-      // In case of other errors, we can throw them directly
-      throw error;
+    } catch (error: any) {
+      // Retry on ConflictException (Optimistic Lock Failure)
+      // or Prisma transaction errors (e.g. deadlock 40P01 / P2034 / P2028)
+      const isConflict = error?.response?.statusCode === 409 || error?.status === 409;
+      const isPrismaDeadlock = error?.code === 'P2034' || error?.code === 'P2028' || error?.meta?.code === '40P01';
+      
+      if (!isConflict && !isPrismaDeadlock) {
+        throw error;
+      }
+      
+      if (attempt >= maxRetries - 1) {
+        throw error; // Throw on final attempt
+      }
     }
     // Add random jitter to prevent thunder herd
-    const delay = Math.floor(Math.random() * 50 * Math.pow(2, attempt));
+    const delay = Math.floor(Math.random() * 100 * Math.pow(2, attempt));
     await new Promise((resolve) => setTimeout(resolve, delay));
     
     attempt++;

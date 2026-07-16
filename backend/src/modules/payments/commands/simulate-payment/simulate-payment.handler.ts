@@ -114,10 +114,15 @@ export class SimulatePaymentHandler implements ICommandHandler<SimulatePaymentCo
 
     // Publish event
     if (dto.status === PaymentSimulationStatus.SUCCESS) {
-      await this.rabbitmqProducer.publishGenerateTicket({
-        orderId: orderId,
-        userId: userId,
-      });
+      try {
+        await this.rabbitmqProducer.publishGenerateTicket({
+          orderId: orderId,
+          userId: userId,
+        });
+      } catch (error) {
+        // Fallback if RabbitMQ is down: log the error. The system might need a reconciliation job later.
+        console.error(`Gagal mengirim event tiket untuk order ${orderId}:`, error);
+      }
     } else {
       // OrderCancelledEvent handling could be placed here if needed, but for now we skip or log it
     }
