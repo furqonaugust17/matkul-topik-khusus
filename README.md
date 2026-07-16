@@ -1,110 +1,117 @@
-# EventHub Ticketing System
+# EventHub Ticketing System 🎟️
 
-EventHub adalah sistem manajemen tiket acara modern dan skalabel yang memungkinkan *organizer* untuk membuat acara dan *customer* untuk membeli tiket secara aman dan cepat. Proyek ini dibangun dengan memisahkan fungsi Command (Mutasi) dan Query (Pembacaan) untuk performa dan pengelolaan kode yang lebih baik.
+EventHub adalah sistem manajemen tiket acara modern dan berskala tinggi (highly-scalable) yang dirancang untuk menjamin transaksi bebas *oversell* pada saat *flash sale*. Proyek ini dibangun sebagai tugas akhir/UAS dengan memisahkan fungsi Command (Mutasi) dan Query (Pembacaan) untuk menjamin skalabilitas, konsistensi data, dan pengelolaan *codebase* yang elegan.
 
-## Tech Stack
+## 🌟 Key Features
 
-- **Backend:** NestJS (Node.js)
-- **Frontend:** Next.js (React)
-- **Database:** PostgreSQL (Relasional)
-- **ORM:** Prisma
-- **Cache:** Redis (Untuk *caching* kueri data dan pembatasan *rate limiting*)
-- **Message Broker:** RabbitMQ (Mekanisme *asynchronous event-driven* dan *order expiry*)
+- **Zero-Oversell Guarantee:** Memanfaatkan *Optimistic Locking* dan *Exponential Backoff Retry* untuk menahan ribuan request paralel tanpa ada satu pun tiket berlebih yang terjual.
+- **CQRS Architecture:** Pemisahan Command (Write) dan Query (Read) untuk kebebasan optimalisasi database dan caching (Redis).
+- **Asynchronous Event-Driven:** Integrasi RabbitMQ untuk menangani publikasi tiket dan notifikasi email tanpa memblokir respon API.
+- **Auto-Expiry Orders:** Cron Job otomatis untuk mengembalikan (*restoring*) stok tiket apabila pembayaran *order* melewati batas waktu (15 menit).
+- **Robust Security & RBAC:** Role-Based Access Control (Super Admin, Admin, Organizer, Customer), Redis Rate-Limiting global, dan proteksi dari serangan manipulasi *payload*.
+- **Role-based Dashboard:** UI tersendiri bagi Organizer untuk mengelola *Event* dan membaca *Sales Report*, serta Admin untuk memonitor aplikasi secara keseluruhan.
 
-## Architecture
+## 🛠️ Tech Stack
 
-Proyek ini menggunakan arsitektur **CQRS Ringan** (Command Query Responsibility Segregation). 
+- **Backend:** NestJS, TypeScript, CQRS Module
+- **Frontend:** Next.js (React), TailwindCSS, Axios
+- **Database:** PostgreSQL (Relational) + Prisma ORM
+- **Cache & Throttling:** Redis
+- **Message Broker:** RabbitMQ
+- **Testing:** Jest (Unit, E2E, dan Load Testing)
 
-- **Commands:** Menangani semua perubahan data (Create, Update, Delete)
-- **Queries:** Melayani permintaan membaca data tanpa *side-effects*.
+## 📊 Performance & Load Testing Results
 
-Lihat [Dokumentasi Arsitektur](docs/architecture.md) untuk diagram dan penjelasan yang lebih detail.
+Sistem ini telah melalui *Load Testing* yang agresif (menggunakan *Supertest* paralel) dan membuahkan hasil:
+1. **Zero Oversell Validation:** `100% Passed` (100 transaksi paralel berebut 1 tiket secara eksklusif hanya menghasilkan **tepat 1 transaksi sukses**, dan 99 ditolak dengan mulus).
+2. **API Performance:** Target p95 di bawah `300ms` tercapai untuk alur checkout *critical*.
 
-## Prerequisites
+Selengkapnya mengenai metodologi *testing*, silakan lihat laporan [Concurrency Test Results](docs/test-results/concurrency-test.md).
 
-Sebelum menjalankan aplikasi, pastikan sistem Anda telah terpasang:
+## 📂 Architecture & Documentation
+
+- [Dokumentasi Arsitektur Lengkap](docs/architecture.md)
+- [Ringkasan Endpoint API](docs/api-summary.md)
+- Riwayat Progress Task Phase 1 - 7 tersedia di dalam folder `/docs/`.
+
+---
+
+## 🚀 Quick Start
+
+Ikuti langkah-langkah di bawah ini untuk menjalankan *EventHub* dari awal di sistem lokal:
+
+### 1. Prasyarat (Prerequisites)
+Pastikan sistem Anda telah terpasang:
 - Docker dan Docker Compose
 - Node.js (v20+)
 - npm (v10+)
 
-## Quick Start
-
-Ikuti langkah-langkah di bawah ini untuk menjalankan *EventHub* dari awal di sistem lokal:
-
+### 2. Setup Layanan Backend
 ```bash
-# 1. Clone repositori
+# Clone repositori
 git clone <repo>
 cd uas
 
-# 2. Siapkan Environment Variables backend dan frontend
+# Siapkan Environment Variables
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 
-# 3. Jalankan backing services (PostgreSQL, Redis, RabbitMQ)
+# Jalankan backing services (PostgreSQL, Redis, RabbitMQ)
 docker-compose up -d postgres redis rabbitmq
 
-# 4. Setup Backend (Install dependencies, jalankan migrasi database, dan seed)
+# Setup Database & Seed Data
 cd backend
 npm install
 npx prisma migrate dev
 npm run seed
 
-# 5. Jalankan Backend server
+# Jalankan Backend server
 npm run start:dev
+```
 
-# (Di terminal lain) 6. Jalankan Frontend
+### 3. Setup Layanan Frontend
+```bash
+# (Di terminal baru/lain)
 cd frontend
 npm install
 npm run dev
 ```
 
-## Environment Variables
+---
 
-Lihat file `.env.example` di masing-masing direktori `backend` dan `frontend` untuk daftar lengkap.
+## 📚 API Documentation
 
-## API Documentation
-
-Dokumentasi API tersedia dan dikelola melalui Swagger. Anda dapat mengaksesnya di:
+Dokumentasi interaktif (Swagger UI) tersedia dan otomatis di-*generate*. Anda dapat mengaksesnya di:
 - **Swagger UI:** `http://localhost:3000/api/docs`
 - **JSON Spec:** `http://localhost:3000/api/docs-json`
 
-Untuk versi statis, lihat [API Summary](docs/api-summary.md).
+---
 
-## Default Accounts (Demo)
+## 🔑 Default Accounts (Demo)
 
-Sistem akan otomatis menyediakan akun *default* saat proses *seeding* dijalankan:
+Sistem akan otomatis menyediakan akun *default* saat proses `npm run seed` dijalankan:
 
-- **Super Admin:** `admin@eventhub.com` / `password`
-- **Organizer:** `organizer@eventhub.com` / `password`
-- **Customer:** `customer@eventhub.com` / `password`
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Super Admin** | `admin@eventhub.com` | `password` |
+| **Organizer** | `organizer@eventhub.com` | `password` |
+| **Customer** | `customer@eventhub.com` | `password` |
 
-## Project Structure
+---
 
-```text
-uas/
-├── backend/            # Aplikasi NestJS (API, CQRS, Jobs)
-│   ├── src/
-│   │   ├── core/       # Global guards, interceptors, middleware
-│   │   ├── modules/    # Modul fitur (Users, Events, Orders, dll)
-│   │   └── ...
-│   └── ...
-├── frontend/           # Aplikasi Next.js (Web UI)
-├── docs/               # Dokumentasi Proyek
-└── docker-compose.yml  # Pengaturan Service Docker
-```
+## 🧪 Testing
 
-## Testing
-
-Aplikasi backend ini menyertakan *unit test* dan *integration test*.
+Aplikasi backend menyertakan *unit test*, *e2e test*, serta uji coba skalabilitas (*concurrency load test*).
 
 ```bash
 cd backend
-# Menjalankan unit test
+
+# Menjalankan unit test standar
 npm run test
 
-# Menjalankan e2e/integration test
+# Menjalankan seluruh integration test (e2e)
 npm run test:e2e
 
-# Menjalankan unit test coverage
-npm run test:cov
+# Menjalankan uji ketahanan (concurrency & deadlock prevention)
+npm run test:concurrency
 ```
