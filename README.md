@@ -1,5 +1,9 @@
 # EventHub Ticketing System 🎟️
 
+> 🌐 **Live Demo:** [tickets.furqonaugust.web.id](https://tickets.furqonaugust.web.id)
+>
+> 📡 **API (Swagger UI):** [api-tickets.furqonaugust.web.id/api/docs](https://api-tickets.furqonaugust.web.id/api/docs)
+
 EventHub adalah sistem manajemen tiket acara modern dan berskala tinggi (highly-scalable) yang dirancang untuk menjamin transaksi bebas *oversell* pada saat *flash sale*. Proyek ini dibangun sebagai tugas akhir/UAS dengan memisahkan fungsi Command (Mutasi) dan Query (Pembacaan) untuk menjamin skalabilitas, konsistensi data, dan pengelolaan *codebase* yang elegan.
 
 ## 🌟 Key Features
@@ -94,14 +98,15 @@ docker exec -it eventhub_backend npx prisma db seed
 ## 📚 API Documentation
 
 Dokumentasi interaktif (Swagger UI) tersedia dan otomatis di-*generate*. Anda dapat mengaksesnya di:
-- **Swagger UI:** `http://localhost:3000/api/docs`
-- **JSON Spec:** `http://localhost:3000/api/docs-json`
+- **Production:** [api-tickets.furqonaugust.web.id/api/docs](https://api-tickets.furqonaugust.web.id/api/docs)
+- **Lokal (Swagger UI):** `http://localhost:3000/api/docs`
+- **Lokal (JSON Spec):** `http://localhost:3000/api/docs-json`
 
 ---
 
 ## 🔑 Default Accounts (Demo)
 
-Sistem akan otomatis menyediakan akun *default* saat proses `npm run seed` dijalankan:
+Sistem akan otomatis menyediakan akun *default* saat proses `npx prisma db seed` dijalankan:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
