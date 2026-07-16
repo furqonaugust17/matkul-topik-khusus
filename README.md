@@ -93,9 +93,12 @@ Sistem akan otomatis menyediakan akun *default* saat proses `npm run seed` dijal
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Super Admin** | `admin@eventhub.com` | `password` |
-| **Organizer** | `organizer@eventhub.com` | `password` |
-| **Customer** | `customer@eventhub.com` | `password` |
+| **Super Admin** | `superadmin@eventhub.com` | `password123` |
+| **Admin** | `admin@eventhub.com` | `password123` |
+| **Organizer** | `org1@eventhub.com` | `password123` |
+| **Customer** | `cust1@eventhub.com` | `password123` |
+
+> *Terdapat juga Organizer tambahan (org2, org3) dan Customer tambahan (cust2 s.d cust10) dengan password yang sama.*
 
 ---
 
