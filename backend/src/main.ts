@@ -11,6 +11,12 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
 
+  // Trust reverse proxy headers (e.g. Cloudflare Tunnel, Nginx)
+  // This allows Express/NestJS to read the real client IP from
+  // X-Forwarded-For and CF-Connecting-IP headers instead of seeing 127.0.0.1
+  const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.set('trust proxy', 1);
+
   // Enable CORS
   app.enableCors({
     origin: true, // Allow any origin for development
