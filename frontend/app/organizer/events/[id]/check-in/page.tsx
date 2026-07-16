@@ -7,7 +7,7 @@ import { ProtectedRoute } from '../../../../components/auth/ProtectedRoute';
 import { Card } from '../../../../components/ui/Card';
 import { Button } from '../../../../components/ui/Button';
 import { useToast } from '../../../../components/ui/ToastProvider';
-import { apiClient } from '../../../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../../../lib/apiClient';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { CheckCircle, AlertTriangle, XCircle, Search, Camera } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
@@ -113,11 +113,12 @@ export default function CheckInScannerPage() {
       }
     } catch (error: unknown) {
       // API might return 400 for invalid/used tickets with the status inside the response
-      const errResponse = (error as { response?: { data?: { data?: { status?: string, message?: string } } } }).response?.data?.data;
-      if (errResponse && errResponse.status) {
-        setResult(errResponse as CheckInResult);
+      const axiosError = error as { response?: { data?: { data?: CheckInResult } } };
+      const errResponse = axiosError.response?.data?.data;
+      if (errResponse?.status) {
+        setResult(errResponse);
       } else {
-        setResult({ status: 'INVALID', message: 'Terjadi kesalahan saat memverifikasi tiket' });
+        setResult({ status: 'INVALID', message: getErrorMessage(error, 'Terjadi kesalahan saat memverifikasi tiket') });
       }
     } finally {
       setIsProcessing(false);

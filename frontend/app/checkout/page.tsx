@@ -65,7 +65,7 @@ export default function CheckoutPage() {
       router.push(`/orders/${orderId}/payment`);
 
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal membuat order', 'error');
+      showToast(getErrorMessage(error, 'Gagal membuat order'), 'error');
       setIsLoading(false);
     }
   };

@@ -54,7 +54,7 @@ export const TicketTypeManager: React.FC<TicketTypeManagerProps> = ({ eventId, i
       setNewTicket({ name: '', description: '', price: 0, totalStock: 0 });
       fetchTicketTypes();
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal menambah tiket', 'error');
+      showToast(getErrorMessage(error, 'Gagal menambah tiket'), 'error');
     }
   };
 
@@ -65,7 +65,7 @@ export const TicketTypeManager: React.FC<TicketTypeManagerProps> = ({ eventId, i
       showToast('Jenis tiket berhasil dihapus', 'success');
       fetchTicketTypes();
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal menghapus tiket', 'error');
+      showToast(getErrorMessage(error, 'Gagal menghapus tiket'), 'error');
     }
   };
 

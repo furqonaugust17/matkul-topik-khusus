@@ -31,7 +31,7 @@ function VerifyEmailContent() {
         setMessage('Email Anda berhasil diverifikasi!');
       } catch (error: unknown) {
         setStatus('error');
-        setMessage((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal memverifikasi email.');
+        setMessage(getErrorMessage(error, 'Gagal memverifikasi email.'));
       }
     };
 

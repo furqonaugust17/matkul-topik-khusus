@@ -11,9 +11,6 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    // We'll attach the token in AuthContext or from localStorage/memory
-    // Let's rely on AuthContext to inject token or we can read from localStorage here as fallback
-    // Since HttpOnly cookie is not used (default to localStorage as per instruction)
     if (typeof window !== 'undefined') {
       const accessToken = localStorage.getItem('accessToken');
       if (accessToken) {
@@ -32,7 +29,7 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    // Auto-refresh token on 401, but not for login or refresh endpoints itself
+    // Auto-refresh token on 401
     if (
       error.response?.status === 401 && 
       !originalRequest._retry && 
@@ -45,41 +42,70 @@ apiClient.interceptors.response.use(
         const refreshToken = localStorage.getItem('refreshToken');
         if (!refreshToken) throw new Error('No refresh token');
 
-        // Call the refresh token endpoint
         const response = await axios.post(`${API_BASE_URL}/api/v1/auth/refresh`, { refreshToken });
         const newAccessToken = response.data.data.accessToken;
         const newRefreshToken = response.data.data.refreshToken;
 
-        // Save new tokens
         localStorage.setItem('accessToken', newAccessToken);
         if (newRefreshToken) {
           localStorage.setItem('refreshToken', newRefreshToken);
         }
 
-        // Retry the original request
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return apiClient(originalRequest);
-      } catch (refreshError) {
-        // If refresh fails, clear tokens and redirect to login
+      } catch {
         if (typeof window !== 'undefined') {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
           localStorage.removeItem('user');
           window.location.href = '/login?expired=true';
         }
-        return Promise.reject(refreshError);
+        return Promise.reject(error);
       }
     }
 
-    // Sanitize technical network errors (e.g. ECONNREFUSED, Network Error, etc.)
-    if (!error.response) {
-      error.message = 'Gagal terhubung ke server. Pastikan koneksi internet Anda stabil.';
-    } else if (error.response.status >= 500) {
-      if (error.response.data) {
-        error.response.data.message = 'Terjadi kesalahan sistem. Tim kami sedang menanganinya.';
+    // Normalize all error responses to have a clean string message
+    if (error.response?.data) {
+      const rawMessage = error.response.data.message;
+
+      if (error.response.status >= 500) {
+        // Never expose server internals
+        error.response.data.message = 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.';
+      } else if (Array.isArray(rawMessage)) {
+        // class-validator returns array of messages; take the first one
+        error.response.data.message = rawMessage[0] || 'Terjadi kesalahan. Periksa kembali input Anda.';
       }
+      // 4xx messages from backend (e.g. "Stok habis") are already human-friendly, pass them through
+    } else if (!error.response) {
+      // Network error (no response received at all)
+      error.message = 'Gagal terhubung ke server. Pastikan koneksi internet Anda stabil.';
     }
 
     return Promise.reject(error);
   }
 );
+
+/**
+ * Centralized helper to extract a human-friendly error message from any thrown error.
+ * Use this in every catch block instead of inline casting.
+ *
+ * @param error - The caught error object
+ * @param fallback - Fallback message if no API message is found
+ */
+export function getErrorMessage(error: unknown, fallback = 'Terjadi kesalahan. Silakan coba lagi.'): string {
+  if (error && typeof error === 'object') {
+    const axiosError = error as { response?: { data?: { message?: string | string[] } }; message?: string };
+
+    const apiMessage = axiosError.response?.data?.message;
+    if (apiMessage) {
+      if (Array.isArray(apiMessage)) return apiMessage[0] || fallback;
+      if (typeof apiMessage === 'string') return apiMessage;
+    }
+
+    // Sanitized network error set by interceptor above
+    if (axiosError.message && !axiosError.message.toLowerCase().startsWith('request failed')) {
+      return axiosError.message;
+    }
+  }
+  return fallback;
+}

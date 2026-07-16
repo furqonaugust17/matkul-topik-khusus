@@ -38,7 +38,7 @@ export default function LoginPage() {
         router.push('/');
       }
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Login gagal. Periksa kembali email dan password Anda.', 'error');
+      showToast(getErrorMessage(error, 'Login gagal. Periksa kembali email dan password Anda.'), 'error');
     } finally {
       setIsLoading(false);
     }

@@ -32,7 +32,7 @@ export default function RegisterPage() {
       showToast('Registrasi berhasil! Cek email Anda untuk verifikasi.', 'success');
       setIsSuccess(true);
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Registrasi gagal. Silakan coba lagi.', 'error');
+      showToast(getErrorMessage(error, 'Registrasi gagal. Silakan coba lagi.'), 'error');
     } finally {
       setIsLoading(false);
     }

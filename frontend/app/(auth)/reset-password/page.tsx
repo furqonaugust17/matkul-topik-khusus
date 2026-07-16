@@ -39,7 +39,7 @@ function ResetPasswordContent() {
       showToast('Password berhasil direset. Silakan login.', 'success');
       router.push('/login');
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal mereset password.', 'error');
+      showToast(getErrorMessage(error, 'Gagal mereset password.'), 'error');
     } finally {
       setIsLoading(false);
     }

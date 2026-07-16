@@ -87,7 +87,7 @@ export default function PaymentPage() {
       showToast('Pembayaran berhasil!', 'success');
       router.push(`/orders/${id}/success`);
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal simulasi pembayaran', 'error');
+      showToast(getErrorMessage(error, 'Gagal simulasi pembayaran'), 'error');
     } finally {
       setIsSimulating(false);
     }

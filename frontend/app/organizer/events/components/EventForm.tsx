@@ -92,7 +92,7 @@ export const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit }) => 
         router.push('/organizer/events');
       }
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal menyimpan event', 'error');
+      showToast(getErrorMessage(error, 'Gagal menyimpan event'), 'error');
     } finally {
       setIsSubmitting(false);
     }

@@ -9,7 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Spinner } from '../../components/ui/Spinner';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/ToastProvider';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../lib/apiClient';
 import { Eye, Trash, BarChart2 } from 'lucide-react';
 import { Pagination } from '../../components/ui/Pagination';
 
@@ -96,7 +96,7 @@ export default function AdminEventsPage() {
       showToast(`Event berhasil di-${action}`, 'success');
       fetchEvents();
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || `Gagal melakukan ${action}`, 'error');
+      showToast(getErrorMessage(error, `Gagal melakukan ${action}`), 'error');
     }
   };
 

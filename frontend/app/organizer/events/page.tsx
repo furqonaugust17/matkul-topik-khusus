@@ -10,7 +10,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { useToast } from '../../components/ui/ToastProvider';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../lib/apiClient';
 import { Edit, BarChart2, Eye, Plus, CheckSquare, Trash } from 'lucide-react';
 import { Pagination } from '../../components/ui/Pagination';
 
@@ -95,7 +95,7 @@ export default function OrganizerEventsPage() {
       showToast(`Event berhasil di-${action}`, 'success');
       fetchEvents();
     } catch (error: unknown) {
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || `Gagal melakukan ${action}`, 'error');
+      showToast(getErrorMessage(error, `Gagal melakukan ${action}`), 'error');
     }
   };
 

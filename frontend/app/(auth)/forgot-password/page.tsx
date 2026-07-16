@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
       showToast('Jika email terdaftar, link reset akan dikirim.', 'success');
     } catch (error: unknown) {
       // For security, usually we show success anyway, but we can show error if we want
-      showToast((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Gagal mengirim permintaan reset.', 'error');
+      showToast(getErrorMessage(error, 'Gagal mengirim permintaan reset.'), 'error');
     } finally {
       setIsLoading(false);
     }
