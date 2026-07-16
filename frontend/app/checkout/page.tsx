@@ -6,7 +6,7 @@ import { MainLayout } from '../components/layouts/MainLayout';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useToast } from '../components/ui/ToastProvider';
-import { apiClient } from '../lib/apiClient';
+import { apiClient, getErrorMessage } from '../lib/apiClient';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { Ticket, CreditCard } from 'lucide-react';
 import styles from './Checkout.module.css';

@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Spinner } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/ToastProvider';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../lib/apiClient';
 import { Lock } from 'lucide-react';
 import styles from '../Auth.module.css';
 

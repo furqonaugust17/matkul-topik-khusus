@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../lib/apiClient';
 import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { CheckCircle, XCircle } from 'lucide-react';

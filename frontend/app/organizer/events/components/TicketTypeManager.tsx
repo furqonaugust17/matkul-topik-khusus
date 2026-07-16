@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { useToast } from '../../../components/ui/ToastProvider';
-import { apiClient } from '../../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../../lib/apiClient';
 import { Trash, Plus, Save, X } from 'lucide-react';
 import styles from './EventForm.module.css';
 

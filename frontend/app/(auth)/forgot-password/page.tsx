@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useToast } from '../../components/ui/ToastProvider';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../lib/apiClient';
 import { Mail } from 'lucide-react';
 import styles from '../Auth.module.css';
 

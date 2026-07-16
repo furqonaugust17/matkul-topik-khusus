@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { useToast } from '../../../components/ui/ToastProvider';
-import { apiClient } from '../../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../../lib/apiClient';
 import styles from './EventForm.module.css';
 
 interface Category {

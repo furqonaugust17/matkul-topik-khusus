@@ -7,7 +7,7 @@ import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { Spinner } from '../../../components/ui/Spinner';
 import { useToast } from '../../../components/ui/ToastProvider';
-import { apiClient } from '../../../lib/apiClient';
+import { apiClient, getErrorMessage } from '../../../lib/apiClient';
 import { Clock, AlertCircle } from 'lucide-react';
 import styles from './Payment.module.css';
 
